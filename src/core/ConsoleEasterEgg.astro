@@ -1,0 +1,56 @@
+<script is:inline>
+  (() => {
+    if (window.yuimi) return;
+
+    const reels = [
+      ["凌晨两点，谁还在提交", "#ff7098", String.raw`
+       /\____/\       .---------------.
+      (  =ω=  )      | git push main |
+      /       \      |  CI   [ RED ] |
+  ___(__(___)__)____ |_______________|
+ /  [] [] [] []  /       _|___|_
+/_______________/       '-------'`,
+        "我就踩了一下键盘。真的。"],
+      ["最后一次重试", "#a28aff", String.raw`
+     .----------------------.
+     |   429  >   503  >  ? |
+     |                      |
+     |       ( ; _ ; )      |
+     |    [ TRY AGAIN ]     |
+     '-----------.----------'
+            _____|_____`,
+        "Agent 决定向上帝发起请求。上帝也限流了。"],
+      ["硬盘失踪案", "#ee965b", String.raw`
+       __________________
+      /   CARGO BUILD   /|
+     /_________________/ |
+     | [#############] | |
+     |  0 B FREE    o  | /
+     |_________________|/
+        !!         !!`,
+        "Rust 说它只借一点空间。它借走了整个 C 盘。"],
+      ["失物招领", "#39b7ae", String.raw`
+       \\     ||     //
+        \\    ||    //
+         \\   ||   //
+        .------------.
+       /   >     <    \
+      |       ^        |
+       '--------------'`,
+        "你刚扔掉的三把刀，已经自己回来了。"]
+    ];
+    let next = 0;
+    window.yuimi = () => {
+      const [title, color, art, line] = reels[next];
+      const number = String(next + 1).padStart(2, "0");
+      const ink = "font: bold 13px/1.25 Consolas, monospace; color:" + color;
+      console.log(
+        "%cYUIMI LAB   /   " + number + "   " + title + "\n%c" + art +
+        "\n\n%c" + line + "\n%c  ↳ yuimi()  " + (next === reels.length - 1 ? "再来一轮" : "下一幕"),
+        ink, ink, "font-weight:bold", "color:#898fb4"
+      );
+      next = (next + 1) % reels.length;
+    };
+    window.yuimi();
+  })();
+</script>
