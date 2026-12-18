@@ -7,8 +7,8 @@ import {
   isThemeId
 } from "../src/core/themes/registry.ts";
 
-test("theme registry uses Kisara as the default", () => {
-  assert.equal(DEFAULT_THEME_ID, "kisara");
+test("theme registry uses Fuyukawa Kagari as the default", () => {
+  assert.equal(DEFAULT_THEME_ID, "fuyukawa-kagari");
   assert.equal(isThemeId("fuyukawa-kagari"), true);
   assert.equal(isThemeId("blank"), true);
   assert.equal(isThemeId("kisara"), true);
@@ -33,9 +33,9 @@ test("theme paths preserve the current page context", () => {
   assert.equal(getThemePath("blank", article), "/themes/blank/blog/hello-asteria/");
   assert.equal(
     getThemePath("fuyukawa-kagari", "/themes/blank/blog/hello-asteria/"),
-    "/themes/fuyukawa-kagari/blog/hello-asteria/"
+    "/blog/hello-asteria/"
   );
-  assert.equal(getThemePath("kisara", article), article);
+  assert.equal(getThemePath("kisara", article), "/themes/kisara/blog/hello-asteria/");
   assert.equal(
     getThemePath("blank", "/themes/kisara/blog/hello-asteria/"),
     "/themes/blank/blog/hello-asteria/"
