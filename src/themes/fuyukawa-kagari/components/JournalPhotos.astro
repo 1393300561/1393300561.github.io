@@ -1,0 +1,20 @@
+---
+import { getCoverSources } from "@/core/content/coverSources";
+import type { BlogPost } from "@/core/content/blog";
+
+interface Props {
+  photos: BlogPost["data"]["gallery"];
+  compact?: boolean;
+}
+const { photos, compact = false } = Astro.props;
+const display = compact ? photos.slice(0, 1) : photos;
+---
+<div class="journal-photos" data-journal-photos={JSON.stringify(photos)}>
+  {display.map((photo, index) => (
+    <a class="journal-image" href={photo.src} data-astro-reload data-photo-index={index} aria-haspopup="dialog" aria-label={`预览：${photo.alt}`}>
+      <img src={photo.thumb ?? photo.src} alt={photo.alt} loading="lazy" decoding="async"
+        {...getCoverSources(photo.thumb ?? photo.src, "(max-width: 550px) 88vw, 340px")} />
+      {compact ? <span class="journal-badge">{photos.length} 张</span> : <span class="journal-photo-name">{photo.alt}</span>}
+    </a>
+  ))}
+</div>

@@ -10,6 +10,7 @@ const readSource = (relativePath: string) => readFileSync(
 
 const layoutSource = readSource("src/themes/fuyukawa-kagari/layouts/BaseLayout.astro");
 const homeSource = readSource("src/themes/fuyukawa-kagari/pages/HomePage.astro");
+const homeRainSource = readSource("src/themes/fuyukawa-kagari/lib/home-rain.mjs");
 
 test("Fuyukawa defers external Live2D work to idle or explicit intent", () => {
   assert.match(layoutSource, /const scheduleLive2dWidget =/);
@@ -22,18 +23,24 @@ test("Fuyukawa defers external Live2D work to idle or explicit intent", () => {
 });
 
 test("Fuyukawa bounds and defers location and weather requests", () => {
-  assert.match(homeSource, /const scheduleHomeWeather =/);
-  assert.match(homeSource, /locationCacheTtl = 1000 \* 60 \* 60 \* 12/);
-  assert.match(homeSource, /fetchWithTimeout\(weatherUrl, \{\}, 4500, signal\)/);
-  assert.match(homeSource, /requestJsonp\([^]*3500, signal/);
-  assert.match(homeSource, /performanceProfile === "full" && !constrainedNetwork/);
-  assert.match(homeSource, /connection\?\.saveData/);
-  assert.doesNotMatch(homeSource, /getPconlineIpLocation|getTencentNewsIpLocation/);
+  assert.match(homeRainSource, /const scheduleHomeWeather =/);
+  assert.match(homeRainSource, /locationCacheTtl = 1000 \* 60 \* 60 \* 12/);
+  assert.match(homeRainSource, /fetchWithTimeout\(weatherUrl, \{\}, 4500, signal\)/);
+  assert.match(homeRainSource, /requestJsonp\([^]*3500, signal/);
+  assert.match(homeRainSource, /performanceProfile === "full" && !constrainedNetwork/);
+  assert.match(homeRainSource, /connection\?\.saveData/);
+  assert.doesNotMatch(homeRainSource, /getPconlineIpLocation|getTencentNewsIpLocation/);
 });
 
 test("Fuyukawa pauses the second-by-second clock while hidden", () => {
-  assert.match(homeSource, /const scheduleHomeClock =/);
-  assert.match(homeSource, /document\.visibilityState !== "visible"/);
-  assert.match(homeSource, /document\.addEventListener\("visibilitychange", handleClockVisibility\)/);
-  assert.doesNotMatch(homeSource, /setInterval\(updateHomeClock, 1000\)/);
+  assert.match(homeRainSource, /const scheduleHomeClock =/);
+  assert.match(homeRainSource, /document\.visibilityState !== "visible"/);
+  assert.match(homeRainSource, /document\.addEventListener\("visibilitychange", handleClockVisibility\)/);
+  assert.doesNotMatch(homeRainSource, /setInterval\(updateHomeClock, 1000\)/);
+});
+
+test("Fuyukawa bundles the home rain runtime instead of leaving a relative script", () => {
+  assert.match(homeSource, /import homeRainHref from "\.\.\/lib\/home-rain\.mjs\?url"/);
+  assert.match(homeSource, /<script src=\{homeRainHref\}/);
+  assert.match(homeRainSource, /^\(\(\) => \{/);
 });

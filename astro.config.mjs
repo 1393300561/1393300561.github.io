@@ -86,7 +86,7 @@ const pagefindIntegration = () => ({
 });
 
 export default defineConfig({
-  site: "https://yuimi-chaya.github.io",
+  site: "https://1393300561.github.io",
   output: "static",
   vite: { plugins: [viteDevLogger] },
   prefetch: {

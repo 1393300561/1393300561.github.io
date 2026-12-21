@@ -1,9 +1,12 @@
 ---
 import MangaArt from "./MangaArt.astro";
+import { kagariAsset } from "../assets";
+import { profileIdentity } from "@/core/data/profile";
+const aboutArt = (name: string) => kagariAsset(`about/daniya/${name}.webp`);
 const pages = [
-  { image: "festival-cover" as const, title: "把夏夜夹进书里", subtitle: "花火 / Summer night", alt: "葉佐乃绘制的浴衣与花火彩页" },
-  { image: "afternoon-cover" as const, title: "一个不用赶路的午后", subtitle: "日常 / An ordinary afternoon", alt: "葉佐乃绘制的冬川篝彩页" },
-  { image: "together-cover" as const, title: "喜欢，就是想再靠近一点", subtitle: "心动 / A little closer", alt: "葉佐乃绘制的双人彩页" }
+  { image: "festival-cover" as const, title: "把夏夜夹进书里", subtitle: "谢幕舞台 / Curtain call", alt: "花火映亮舞台，粉发女孩在帷幕前递出一封信" },
+  { image: "afternoon-cover" as const, title: "吹蜡烛前，先许个愿", subtitle: "生日 / Make a wish", alt: "彩旗下的女孩捧起草莓生日蛋糕" },
+  { image: "together-cover" as const, title: "让泡泡捎去这封信", subtitle: "泡沫星星 / Bubble stars", alt: "女孩捧着一封信，身边浮起星星和爱心泡泡" }
 ];
 ---
 <section class="memory-album" data-manga-album aria-labelledby="memory-album-title">
@@ -16,10 +19,10 @@ const pages = [
   <div class="album-pages">
     {pages.map((page, i) => (
       <figure class="album-page" id={`memory-page-${i}`} data-album-page hidden={i !== 0}>
-        <div class="album-illustration"><MangaArt image={page.image} alt={page.alt} /></div>
-        <figcaption><span>{page.subtitle}</span><h3>{page.title}</h3><small>葉佐乃 · 儚いキミは猛攻をはじめる</small></figcaption>
+        <div class="album-illustration"><MangaArt image={page.image} src={aboutArt(page.image)} alt={page.alt} /></div>
+        <figcaption><span>{page.subtitle}</span><h3>{page.title}</h3><small>{profileIdentity.displayName} · 粉色手帖</small></figcaption>
       </figure>
     ))}
-    <MangaArt image="festival-pair" class="album-companion" />
+    <MangaArt image="festival-pair" class="album-companion" src={aboutArt("festival-pair")} />
   </div>
 </section>

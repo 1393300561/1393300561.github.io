@@ -112,6 +112,7 @@ test("original manga panels use full-bleed art and compact opaque captions", () 
   assert.match(css, /scale\(1\.012\)/);
 });
 
+
 test("archived full-panel artwork remains intact after the original-page redesign", async () => {
   const { default: sharp } = await import("sharp");
   const root = "../public/themes/kisara/assets/home-comic/";

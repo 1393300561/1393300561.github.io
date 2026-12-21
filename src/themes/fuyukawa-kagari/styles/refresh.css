@@ -98,25 +98,6 @@ body[data-fuyukawa] .nav-hint { color: inherit; opacity: .78; font-size: .65rem;
 body[data-fuyukawa] .nav-label { font-size: .77rem; }
 body[data-fuyukawa] .nav-links a:hover .nav-icon { animation: none; }
 
-/* Keep the original illustrated scene and its two-step profile reveal. */
-body[data-fuyukawa] .hero-stage {
-  background: #f8fbfe; height: calc(100svh - 36px); min-height: 600px;
-}
-body[data-fuyukawa] .hero {
-  height: 100%; min-height: 600px; padding: 140px 24px 110px;
-  background: url("/themes/fuyukawa-kagari/assets/hero-wallpaper.webp") center / cover no-repeat;
-}
-body[data-fuyukawa] .hero::before { display: none; }
-body[data-fuyukawa] .hero::after {
-  background: linear-gradient(180deg, #ffffff00 60%, #f8fbfe 100%);
-}
-body[data-fuyukawa] .hero-stage::after { display: none; }
-body[data-fuyukawa] .hero-overlay { background: #ffffff08; }
-body[data-fuyukawa] .hero-copy {
-  color: var(--ink); text-shadow: 0 2px 16px #ffffffef;
-  padding: 0; max-width: 900px;
-  transform: translateY(calc(-20px + (1 - var(--copy-opacity)) * -30px));
-}
 body[data-fuyukawa] .eyebrow {
   color: #6b7c97; font-size: .7rem; margin-bottom: 14px; font-weight: 600;
   text-shadow: 0 1px 8px white, 0 0 16px white;
@@ -126,82 +107,43 @@ body[data-fuyukawa] .section-kicker::before {
   width: 8px; height: 8px; border: 2px solid #f8e5ee; border-radius: 2px;
   box-shadow: 3px 3px 0 #dcebf7; background: var(--pink); transform: rotate(-12deg);
 }
-body[data-fuyukawa] .hero h1 {
-  width: min(100%, 452px); aspect-ratio: 451.824 / 94;
-  background: none; -webkit-text-stroke: 0; text-shadow: none;
-  filter: drop-shadow(3px 4px 0 #e9b9d0) drop-shadow(0 1px 8px #ffffff);
-}
-body[data-fuyukawa] .hero h1 img { display: block; width: 100%; height: 100%; object-fit: contain; }
-body[data-fuyukawa] .hero h1::before { display: none; }
-body[data-fuyukawa] .hero-diary-line {
-  margin: 14px 0 0; color: #65738e; font-size: 1.04rem; font-weight: 500;
-  text-shadow: 0 1px 8px white, 0 0 16px white;
-}
-body[data-fuyukawa] .terminal-line {
-  width: 360px; max-width: 100%; min-height: 44px; margin-top: 18px; padding: 8px 12px;
-  color: #837089; background: #ffffffc2; border: 0; border-bottom: 2px solid #e9c5d8;
-  border-radius: 0; box-shadow: none; text-shadow: 0 1px 6px white;
-  font-size: .85rem; backdrop-filter: none;
-}
-body[data-fuyukawa] .terminal-line::before,
-body[data-fuyukawa] .terminal-line::after,
-body[data-fuyukawa] .hero-terminal-badge,
-body[data-fuyukawa] .hero-terminal-status { display: none; }
-body[data-fuyukawa] .hero-terminal-stack { min-width: 0; }
-body[data-fuyukawa] .hero-terminal-command { align-items: center; flex-direction: row; gap: 10px; }
-body[data-fuyukawa] .hero-terminal-command .terminal-prefix { display: inline-flex; margin: 0; color: var(--rose); }
-body[data-fuyukawa] .terminal-prefix svg { width: 18px; height: 18px; }
-body[data-fuyukawa] .terminal-typing { color: #7c6a84; font-size: .85rem; }
-body[data-fuyukawa] .terminal-cursor { background: var(--pink); margin-top: 0; height: 16px; }
-body[data-fuyukawa] .home-notice-trigger {
-  top: 92px; right: max(72px, calc((100% - 1240px) / 2)); left: auto;
-  padding: 9px 14px; min-height: 44px; color: var(--rose); background: #ffffffee;
-  border: 1px solid #eacfd9; border-radius: 6px; box-shadow: 3px 3px 0 #f4e3ed;
-  font-size: .82rem; transform: none;
-}
-body[data-fuyukawa] .scroll-cue {
-  bottom: 20px; color: var(--accent); background: #ffffffc9;
-  border: 1px solid var(--line); border-radius: 6px; box-shadow: none;
-  font-size: .76rem; animation: none;
-}
-body[data-fuyukawa] .identity-terminal {
-  color: var(--ink); background: #fffffff2; border-color: var(--line);
-  box-shadow: var(--shadow); backdrop-filter: blur(8px);
-}
-body[data-fuyukawa] .identity-terminal::before,
-body[data-fuyukawa] .identity-terminal::after,
-body[data-fuyukawa] .identity-card::before { display: none; }
-body[data-fuyukawa] :is(.identity-path, .terminal-title, .identity-caption) { color: var(--ink-soft); }
-body[data-fuyukawa] .identity-command [data-name-typing] { color: var(--accent); }
-body[data-fuyukawa] .identity-command .terminal-prefix { color: var(--rose); }
 body[data-fuyukawa] .social-links a { background: var(--paper-soft); color: var(--accent); box-shadow: none; border: 1px solid var(--line); border-radius: 6px; }
 body[data-fuyukawa] .social-links a:last-child { background: var(--pink-soft); color: var(--rose); }
 body[data-fuyukawa] .scene-divider { height: 24px; background: #f8fbfe; overflow: hidden; }
 body[data-fuyukawa] .scene-divider__rail { height: 1px; top: 12px; background: var(--line); border: 0; box-shadow: none; }
 body[data-fuyukawa] .scene-divider__rail > *,
 body[data-fuyukawa] .scene-divider__rail::before { display: none; }
-body[data-fuyukawa] .home-content-bg {
-  background: url("/themes/fuyukawa-kagari/assets/fuyukawa-kagari-bg.webp") center / cover no-repeat;
+/* Reuse the gallery stills and frame the face and orb above the cards. */
+.home-content-bg {
+  margin-top: 32px;
+  background: #252641 url("/themes/fuyukawa-kagari/assets/gallery/3735447194-4k.webp") 50% 34% / cover no-repeat;
 }
-body[data-fuyukawa] .home-content-bg::before { background: linear-gradient(to bottom, transparent calc(100% - 160px), var(--cream)), #eef9f526; }
-body[data-fuyukawa] .tag-rain-canvas { mask-image: linear-gradient(#000 calc(100% - 72px), transparent); mask-size: 100% calc(100% - 80px); mask-repeat: no-repeat; }
-body[data-fuyukawa] .tag-rain-stage { min-height: 640px; background: none; }
-body[data-fuyukawa] .home-art-word { left: 28%; top: 27%; min-width: 0; width: 44%; transform: translate(-50%, -50%); }
-body[data-fuyukawa] .home-art-word span { font-family: "Segoe Print", "Comic Sans MS", cursive; font-size: 4rem; line-height: 1.3; }
-body[data-fuyukawa] .home-art-word small { font-size: .76rem; color: white; }
-body[data-fuyukawa] .home-signal-card {
-  top: 64px; right: 5%; width: 300px; min-height: 160px; padding: 24px;
-  color: var(--ink); background: #fffffff0; border: 1px solid white; box-shadow: var(--shadow);
+.home-content-bg::before {
+  background: linear-gradient(#17163180, transparent 37% 78%, var(--cream));
 }
-body[data-fuyukawa] .home-signal-card strong { font-size: 2.8rem; color: var(--accent); text-shadow: 2px 2px 0 #e7d6e9; font-variant-numeric: tabular-nums; }
-body[data-fuyukawa] .home-signal-card :is(p, span) { color: var(--ink-soft); font-size: .84rem; }
-body[data-fuyukawa] .home-welcome-bubble {
-  left: 6%; bottom: 100px; width: 460px; padding: 20px 24px;
-  color: var(--ink); background: #ffffffed; border: 1px solid white; box-shadow: none;
+@media (max-width: 980px) {
+  .home-content-bg {
+    background-image: url("/themes/fuyukawa-kagari/assets/gallery/3735447194.webp");
+    background-position: 32% 34%;
+  }
 }
-body[data-fuyukawa] .home-welcome-bubble span { color: var(--pink); }
-body[data-fuyukawa] .home-welcome-bubble strong { font-size: 1.2rem; }
-body[data-fuyukawa] .home-welcome-bubble p { color: var(--ink-soft); font-size: .86rem; }
+.tag-rain-canvas { mask: linear-gradient(#000 calc(100% - 72px), transparent) 0 0 / 100% calc(100% - 80px) no-repeat; }
+.home-art-word {
+  left: 23%; top: 17%; width: 40%; transform: translate(-50%, -50%);
+  text-shadow: 0 2px 5px #19132f, 0 0 18px #1a1536e6;
+}
+.home-art-word span { color: #ffe1ef; font-family: "Segoe Print", "Comic Sans MS", cursive; font-size: clamp(2.5rem, 6vw, 4rem); line-height: 1.3; }
+.home-art-word small { font-size: .76rem; color: white; }
+.home-signal-card, .home-welcome-bubble {
+  color: var(--ink); background: #fffffff0; border: 1px solid white; right: 5%;
+}
+.home-signal-card { top: 64px; width: 300px; min-height: 160px; padding: 24px; box-shadow: var(--shadow); }
+.home-signal-card strong { font-size: clamp(1.55rem, 6.8vw, 2.8rem); color: var(--accent); text-shadow: 2px 2px 0 #e7d6e9; font-variant-numeric: tabular-nums; }
+.home-signal-card :is(p, span) { color: var(--ink-soft); font-size: .84rem; }
+.home-welcome-bubble { bottom: 7%; width: min(38%, 408px); padding: 20px 24px; }
+.home-welcome-bubble span { color: var(--pink); }
+.home-welcome-bubble strong { font-size: 1.2rem; }
+.home-welcome-bubble p { color: var(--ink-soft); font-size: .86rem; }
 
 /* Latest journal entries are a full-width reading section, not another panel. */
 body[data-fuyukawa] .home-journal { max-width: 1200px; margin: auto; padding: 32px 28px 88px; }
@@ -372,7 +314,7 @@ body[data-fuyukawa] .music-widget input[type="range"]::-moz-range-thumb { box-si
 body[data-fuyukawa] #waifu {
   --waifu-size: min(280px, calc(100dvh - 64px), calc(100vw - 32px));
   position: fixed !important; top: auto !important; right: auto !important;
-  bottom: max(8px, env(safe-area-inset-bottom)) !important; left: 48px !important;
+  bottom: max(0px, env(safe-area-inset-bottom)) !important; left: 0 !important;
   width: var(--waifu-size); height: var(--waifu-size); margin: 0 !important; z-index: 19 !important;
   transform: none !important; opacity: 0; pointer-events: none;
   transition: opacity 180ms ease;
@@ -513,11 +455,6 @@ body[data-fuyukawa] .footer-status-line { grid-column: 1 / -1; border-top: 1px s
   body[data-fuyukawa] .hero h1 { font-size: 4rem; }
   body[data-fuyukawa] .hero-diary-line { font-size: .95rem; }
   body[data-fuyukawa] .home-notice-trigger { top: 84px; right: 56px; }
-  body[data-fuyukawa] .home-art-word { left: 30%; top: 180px; width: 48%; }
-  body[data-fuyukawa] .home-art-word span { font-size: 2.8rem; }
-  body[data-fuyukawa] .home-signal-card { right: 4%; top: 80px; width: 220px; padding: 20px; }
-  body[data-fuyukawa] .home-signal-card strong { font-size: 2.1rem; }
-  body[data-fuyukawa] .home-welcome-bubble { width: min(420px, 86%); left: 7%; bottom: 100px; }
   body[data-fuyukawa] .home-journal { padding: 28px 24px 52px; }
   body[data-fuyukawa] .journal-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   body[data-fuyukawa] .journal-entry { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 20px; }
@@ -540,13 +477,8 @@ body[data-fuyukawa] .footer-status-line { grid-column: 1 / -1; border-top: 1px s
   body[data-fuyukawa] .hero-diary-line { font-size: .87rem; }
   body[data-fuyukawa] .terminal-line { padding: 9px 12px; min-height: 44px; align-items: center; }
   body[data-fuyukawa] .terminal-typing { font-size: .78rem; }
-  body[data-fuyukawa] .tag-rain-stage { min-height: 700px; }
-  body[data-fuyukawa] .home-art-word { top: 72px; left: 50%; width: 90%; }
-  body[data-fuyukawa] .home-art-word span { font-size: 2.5rem; }
-  body[data-fuyukawa] .home-art-word small { font-size: .65rem; }
-  body[data-fuyukawa] .home-signal-card { top: 145px; right: 24px; width: 220px; }
-  body[data-fuyukawa] .home-welcome-bubble { bottom: 95px; padding: 18px; gap: 8px; }
-  body[data-fuyukawa] .home-welcome-bubble strong { font-size: 1rem; }
+  .home-art-word small { font-size: .65rem; }
+  .home-welcome-bubble strong { font-size: 1rem; }
   body[data-fuyukawa] .journal-heading { align-items: center; gap: 12px; }
   body[data-fuyukawa] .journal-heading h2 { font-size: 1.4rem; }
   body[data-fuyukawa] .journal-heading > a { font-size: .74rem; gap: 5px; }
@@ -557,7 +489,7 @@ body[data-fuyukawa] .footer-status-line { grid-column: 1 / -1; border-top: 1px s
   body[data-fuyukawa] .pig-scrollbar { display: none; }
   body[data-fuyukawa] .toy-dock-panel { padding: 12px; }
   body[data-fuyukawa] .live2d-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  body[data-fuyukawa] #waifu { --waifu-size: min(220px, calc(100dvh - 64px), calc(100vw - 32px)); left: 40px !important; }
+  body[data-fuyukawa] #waifu { --waifu-size: min(220px, calc(100dvh - 64px), calc(100vw - 32px)); left: 0 !important; bottom: max(0px, env(safe-area-inset-bottom)) !important; }
   body[data-fuyukawa] #waifu-tips {
     top: 10%; left: 48% !important; width: min(190px, calc(100vw - 176px)) !important;
     padding: 8px 10px; font-size: .72rem; line-height: 1.5;

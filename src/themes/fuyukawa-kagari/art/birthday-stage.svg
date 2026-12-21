@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".2">
+      <stop stop-color="#fff5f3"/><stop offset=".28" stop-color="#fff9f2"/>
+      <stop offset=".55" stop-color="#ffeadf"/><stop offset="1" stop-color="#ffcada"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#fffafe"/><stop offset=".7" stop-color="#ffedef"/><stop offset="1" stop-color="#ffdde2" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glass" cx=".44" cy=".38" r=".61">
+      <stop stop-color="#feecf6" stop-opacity=".05"/><stop offset=".63" stop-color="#ffbeca" stop-opacity=".16"/>
+      <stop offset=".85" stop-color="#ffe0f2" stop-opacity=".45"/><stop offset=".96" stop-color="white" stop-opacity=".72"/><stop offset="1" stop-color="#ffd2c1" stop-opacity=".65"/>
+    </radialGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2.25" fill="#ec8da0" opacity=".28"/></pattern>
+    <g id="orb"><circle r="70" stroke="#fff" stroke-width="2" fill="url(#glass)"/><path d="M-56-21Q-48-43-22-53" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="8"/><circle cx="-6" cy="-57" r="3.5" fill="white"/><path d="M20 55Q47 48 58 13" fill="none" stroke="#fff8df" stroke-width="4"/></g>
+    <path id="star" d="M0-24Q4-3 19 0Q4 3 0 24Q-3 3-19 0Q-3-3 0-24Z"/>
+    <g id="cluster"><use xlink:href="#star" fill="#fffef4"/><use xlink:href="#star" fill="#ffb459" transform="translate(-24 19) scale(.49)"/><circle r="4" cx="20" cy="-20" fill="#fff"/></g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H1920V1080H0z"/>
+  <ellipse fill="url(#glow)" cx="860" cy="400" rx="880" ry="810"/>
+  <path d="M0 0H560Q87 80 0 480ZM0 1080V664Q100 963 680 1080ZM1230 0H1920V1080H1600Q2040 280 1230 0" fill="url(#dots)"/>
+  <g fill="none" stroke="#fff" opacity=".76">
+    <path d="M-46 267Q250 199 290-50M-30 320Q226 252 329-60" stroke-width="5"/>
+    <ellipse rx="708" ry="672" cx="1426" cy="725" stroke-width="3"/>
+    <ellipse rx="689" ry="657" cx="1426" cy="725" stroke-width="4" stroke-dasharray="4 15"/>
+    <path d="M861 943Q1208 120 1972 148" stroke-width="3"/>
+    <path d="M-31 820Q212 1099 1322 862 T2120 640" stroke-width="4"/>
+    <path d="M-75 962Q348 1041 909 914T1950 582" stroke-width="6" stroke-dasharray="4 16"/>
+  </g>
+  <g fill="#fff" opacity=".34"><path d="M750 0H929L1304 1080H490Z"/><path d="M1800 0H1890L1704 1080H950Z"/></g>
+  <g fill="none" stroke="#f6b8aa" stroke-width="2">
+    <path d="M119 0V264M185 0V153M804 0V199M1801 0V260M1872 0V356"/>
+    <path d="M37 0Q90 238 350 0M1588 0Q1833 387 1950 24"/>
+  </g>
+  <g fill="#f6b266"><use xlink:href="#star" x="119" y="265"/><use xlink:href="#star" x="185" y="155"/><use xlink:href="#star" x="805" y="200"/><use xlink:href="#star" x="1801" y="261"/><use xlink:href="#star" x="1872" y="355"/></g>
+  <g fill="#ff9fb9"><circle cx="119" cy="204" r="6"/><circle cx="804" cy="127" r="6"/><circle cx="1801" cy="199" r="6"/><circle cx="1872" cy="293" r="6"/></g>
+  <use xlink:href="#orb" transform="translate(34 582) scale(1.48)"/>
+  <use xlink:href="#orb" transform="translate(96 455) scale(.44)"/>
+  <use xlink:href="#orb" transform="translate(510 137) scale(.45)"/>
+  <use xlink:href="#orb" transform="translate(754 737) scale(.64)"/>
+  <use xlink:href="#orb" transform="translate(903 290) scale(.92)"/>
+  <use xlink:href="#orb" transform="translate(1885 541) scale(1.59)"/>
+  <use xlink:href="#orb" transform="translate(1740 350) scale(.59)"/>
+  <use xlink:href="#orb" transform="translate(490 1004) scale(1.5)"/>
+  <use xlink:href="#cluster" transform="translate(108 743) scale(1.35)"/>
+  <use xlink:href="#cluster" transform="translate(928 142) scale(1.5)"/>
+  <use xlink:href="#cluster" transform="translate(740 618)"/>
+  <use xlink:href="#cluster" transform="translate(1850 445) scale(1.9)"/>
+  <use xlink:href="#cluster" transform="translate(698 878) scale(1.15)"/>
+  <path d="M-38 630C154 1010 441 799 686 964C842 1084 895 1012 814 967C674 885 459 1126 323 1108" fill="none" stroke="#ffc2cd" stroke-width="28" opacity=".5"/>
+</svg>

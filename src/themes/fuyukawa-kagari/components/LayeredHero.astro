@@ -1,9 +1,12 @@
 ---
-import { mangaArt } from "../data/mangaArt";
+import { kagariAsset } from "../assets";
+
+const poster = kagariAsset("manga/hero-stage-poster.webp");
 ---
-<div class="manga-scene" data-manga-scene aria-hidden="true">
-  <div class="manga-scene-camera">
-    <img {...mangaArt("hero-manga")} class="manga-scene-back" data-manga-back alt="" decoding="async" draggable="false" />
-    <img {...mangaArt("hero-character")} class="manga-scene-front" data-manga-front alt="" decoding="async" fetchpriority="high" draggable="false" />
+<div class="stage-wallpaper" aria-hidden="true">
+  <div class="stage-film">
+    <video width="1280" height="720" autoplay muted loop playsinline preload="metadata" poster={poster} tabindex="-1">
+      <source src={kagariAsset("manga/hero-stage.mp4")} type="video/mp4" media="(prefers-reduced-motion: no-preference)" />
+    </video>
   </div>
 </div>

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
+    "journal:import": "node scripts/import-journal.mjs",
     "build": "npm run generate:assets && npm run prepare:covers && astro build && npm run prune:media && npm run check:modules && npm run check:performance",
     "check:modules": "node --experimental-vm-modules scripts/check-built-modules.mjs",
     "prepare:covers": "node scripts/prepare-responsive-covers.mjs",
@@ -13,8 +14,7 @@
     "test": "node --test tests/*.test.ts",
     "preview": "astro preview",
     "generate:assets": "node scripts/generate-assets.mjs",
-    "optimize:images": "node scripts/optimize-images.mjs",
-    "upload:images": "node scripts/upload-images-to-scdn.mjs"
+    "optimize:images": "node scripts/optimize-images.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.1",

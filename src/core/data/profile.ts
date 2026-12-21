@@ -2,15 +2,15 @@ export const profileIdentity = {
   displayName: "达尼娅",
   handle: "Yuimi-chaya",
   siteName: "达尼娅",
-  bio: "达尼娅 的图片与二次元记录站，放一点喜欢的东西。",
+  bio: "达尼娅 的图片与二次元记录站：把谢幕舞台、生日星光与泡沫碎片收进同一本粉色手帖。",
   github: "https://github.com/Yuimi-chaya",
   bilibili: "https://space.bilibili.com/494350222"
 } as const;
 
 export const profileStatus = [
-  "正在学习 UE5",
-  "在折腾 AstrBot / MMD / 小游戏",
-  "喜欢把技术做得有点可爱"
+  "热熔属性 · 先天型共鸣者 · 音感仪",
+  "星炬学院学生 · 西格莉卡的好友",
+  "名字藏着“再见”与“生日快乐”两封信"
 ] as const;
 
 export const profileTech = [

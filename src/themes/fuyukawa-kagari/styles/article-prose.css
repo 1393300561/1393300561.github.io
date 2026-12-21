@@ -1,0 +1,231 @@
+.prose {
+  color: var(--ink);
+}
+
+.prose h2 {
+  position: relative;
+  margin: 46px 0 12px;
+  color: var(--ink);
+}
+
+.prose h3 {
+  margin: 30px 0 10px;
+  color: #3e5274;
+}
+
+.heading-anchor {
+  display: inline-flex;
+  margin-left: 8px;
+  color: rgba(84, 122, 168, 0.42);
+  font-size: 0.78em;
+  opacity: 0;
+  transform: translateY(-1px);
+  transition:
+    color 160ms ease,
+    opacity 160ms ease;
+}
+
+.prose :where(h2, h3):hover .heading-anchor {
+  opacity: 1;
+}
+
+.heading-anchor:hover {
+  color: #d7829c;
+}
+
+.prose p,
+.prose li {
+  color: #4f5f7e;
+}
+
+.prose p {
+  margin: 1em 0;
+}
+
+.prose details.article-source-foldout {
+  margin: 24px 0;
+  overflow: hidden;
+}
+
+.prose details.article-source-foldout > summary {
+  display: grid;
+  grid-template-columns: 0.8rem minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: start;
+  padding: 14px 18px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.prose details.article-source-foldout > summary::-webkit-details-marker {
+  display: none;
+}
+
+.prose details.article-source-foldout > summary::before {
+  content: "+";
+  color: #d7829c;
+  font: 700 1rem/1 "Cascadia Code", Consolas, monospace;
+}
+
+.prose details.article-source-foldout[open] > summary::before {
+  content: "-";
+}
+
+.prose details.article-source-foldout > summary span {
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.prose details.article-source-foldout > summary small {
+  color: #6d7d95;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  text-align: right;
+}
+
+.prose details.article-source-foldout[open] > summary {
+  border-bottom: 1px solid rgba(247, 183, 200, 0.28);
+}
+
+.prose details.article-source-foldout > summary:focus-visible {
+  outline: 2px solid #d7829c;
+  outline-offset: -4px;
+}
+
+.prose details.article-source-foldout > .expressive-code {
+  margin: 0;
+}
+
+.prose details.article-source-foldout > .expressive-code .frame {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.prose img[src^="/blog-assets/codex-app-usage/"] {
+  display: block;
+  width: min(100%, 520px);
+  height: auto;
+  margin: 1.8rem auto;
+}
+
+.prose .article-side-illustration {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 220px);
+  gap: 24px;
+  align-items: start;
+  margin: 2.8rem 0;
+}
+
+.prose .article-side-illustration--build {
+  grid-template-columns: minmax(0, 1fr) minmax(176px, 196px);
+}
+
+.prose .article-side-illustration > img {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.prose .article-side-illustration > figcaption {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  margin: 0;
+  color: inherit;
+}
+
+.prose .article-side-illustration > figcaption > p {
+  margin: 0;
+  color: inherit;
+}
+
+.prose table {
+  width: 100%;
+  margin: 24px 0;
+  border-spacing: 0;
+}
+
+.prose th,
+.prose td {
+  border: 1px solid rgba(96, 116, 148, 0.18);
+}
+
+.prose a {
+  border-bottom: 2px solid rgba(159, 200, 235, 0.55);
+}
+
+.prose code {
+  padding: 2px 6px;
+  color: #f7b7c8;
+  background: rgba(21, 27, 38, 0.94);
+  border-radius: 6px;
+}
+
+.prose pre:not(.expressive-code pre) {
+  position: relative;
+  overflow: auto;
+  margin: 24px 0;
+  padding: 20px 22px;
+  color: #f5f7fb;
+  background:
+    radial-gradient(circle at top right, rgba(255, 255, 255, 0.06), transparent 32%),
+    linear-gradient(180deg, rgba(26, 31, 44, 0.98), rgba(14, 18, 28, 0.98));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 18px 40px rgba(12, 16, 24, 0.24);
+}
+
+.prose pre:not(.expressive-code pre) code {
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border-radius: 0;
+  font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+  font-size: 0.92rem;
+  line-height: 1.7;
+  white-space: pre;
+}
+
+.prose .expressive-code {
+  margin: 26px 0;
+}
+
+.prose .expressive-code .frame {
+  border: 1px solid rgba(93, 113, 145, 0.28);
+}
+
+@media (max-width:520px){
+.prose details.article-source-foldout > summary {
+  grid-template-columns: 0.8rem minmax(0, 1fr);
+  padding: 12px 14px;
+}
+
+.prose details.article-source-foldout > summary small {
+  grid-column: 2;
+  text-align: left;
+}
+
+.prose .article-side-illustration,
+.prose .article-side-illustration--build {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+.prose .article-side-illustration > img {
+  grid-column: 1;
+  grid-row: 1;
+  width: min(100%, 520px);
+  margin: 0 auto;
+}
+
+.prose .article-side-illustration > figcaption {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+}

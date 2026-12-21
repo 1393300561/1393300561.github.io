@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { site } from "@/lib/site";
 import { gamePicks as sharedGamePicks } from "@/core/data/games";
 import { Icon } from "astro-icon/components";
 import GameCover from "../components/GameCover.astro";
@@ -9,7 +10,7 @@ const gameIcons = { "2048": "◆", hextris: "⬡", "clumsy-bird": "♪" } as con
 const gamePicks = sharedGamePicks.map((game) => ({ ...game, icon: gameIcons[game.id] }));
 ---
 
-<BaseLayout title="Game | Yuimi Lab" description="小游戏、互动实验和博客彩蛋入口。">
+<BaseLayout title={`游戏 | ${site.name}`} description="小游戏、互动实验和博客彩蛋入口。">
   <section class="page-title game-hero-card">
     <MangaArt image="playroom-strip" class="playroom-opening-panel" eager />
     <div class="playroom-heading">
@@ -56,6 +57,6 @@ const gamePicks = sharedGamePicks.map((game) => ({ ...game, icon: gameIcons[game
 
   <section class="game-note">
     <strong>收藏说明</strong>
-    <p>这些小游戏仍属于各自原作者与开源许可证。Yuimi Lab 只做个人兴趣展示、介绍与外链，不对小游戏本体进行商业使用。</p>
+    <p>这些小游戏仍属于各自原作者与开源许可证。本站 只做个人兴趣展示、介绍与外链，不对小游戏本体进行商业使用。</p>
   </section>
 </BaseLayout>

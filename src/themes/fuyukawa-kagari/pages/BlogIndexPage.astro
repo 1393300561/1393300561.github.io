@@ -3,7 +3,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { getPublishedPosts } from "@/core/content/blog";
 import { getCoverSources } from "@/core/content/coverSources";
 import { getCoverStyle } from "../data/coverFocus";
-import { categoryLabel } from "@/lib/site";
+import { categoryLabel, site } from "@/lib/site";
+import JournalPhotos from "../components/JournalPhotos.astro";
+import JournalViewer from "../components/JournalViewer.astro";
+import journalStyles from "../styles/journal.css?url";
 import { Icon } from "astro-icon/components";
 import { getThemePath } from "@/core/themes/registry";
 import { kagariAssets } from "../assets";
@@ -11,7 +14,7 @@ import MangaArt from "../components/MangaArt.astro";
 
 const posts = (await getPublishedPosts())
   .map((post) => {
-    const rawText = post.body
+    const rawText = (post.body ?? "")
       .replace(/```[\s\S]*?```/g, "")
       .replace(/<[^>]+>/g, "")
       .replace(/[#>*_\-[\]()`~]/g, "")
@@ -22,7 +25,10 @@ const posts = (await getPublishedPosts())
       ...post,
       wordCount: cjk + words,
       updatedAt: post.data.updatedDate ?? post.data.pubDate,
-      cover: post.data.cover ?? kagariAssets.heroWallpaper
+      cover: post.data.cover ?? post.data.gallery[0]?.thumb ?? post.data.gallery[0]?.src ?? kagariAssets.heroWallpaper,
+      photos: post.data.gallery.length ? post.data.gallery : post.data.cover ? [{
+        src: post.data.cover, alt: post.data.title, source: "手记封面"
+      }] : []
     };
   });
 
@@ -33,16 +39,16 @@ const formatter = new Intl.DateTimeFormat("zh-CN", {
 });
 
 const themeRoutePrefix = getThemePath("fuyukawa-kagari", "/").replace(/\/$/, "");
+const tags = [...new Set(posts.flatMap(post => post.data.tags))].sort((left, right) => left.localeCompare(right, "zh-CN"));
 ---
 
-<BaseLayout title="Blog | Yuimi Lab" description="技术笔记、二次元随笔与个人记录。">
-  <div class="manga-archive" data-manga-archive>
+<BaseLayout title={`手记 | ${site.name}`} description="技术笔记、二次元随笔与个人记录。" stylesheets={[journalStyles]}>
+  <div class="manga-archive" data-journal-archive data-view="notes">
   <section class="page-title blog-hero-card">
     <div class="blog-title-copy">
       <p class="section-kicker">01 / The notebook</p>
-      <h1>笔记存档<span class="page-title-en">Blog</span></h1>
-      <p>一些认真折腾的记录，<br />一些舍不得忘掉的瞬间。</p>
-      <span class="manga-handwritten">Dear ordinary days.</span>
+      <h1>手记本<span class="page-title-en">Journal</span></h1>
+      <p>写下折腾的过程，夹进喜欢的画。</p>
     </div>
     <div class="blog-title-art" aria-hidden="true">
       <MangaArt image="reading-strip" class="blog-opening-panel" eager />
@@ -54,18 +60,29 @@ const themeRoutePrefix = getThemePath("fuyukawa-kagari", "/").replace(/\/$/, "")
   <section class="blog-search-card" data-pagefind-ignore data-theme-route-prefix={themeRoutePrefix}>
     <div class="blog-search-heading">
       <Icon name="tabler:search" aria-hidden="true" />
-      <div>
-        <p class="section-kicker">Search</p>
-        <h2>翻找笔记</h2>
-      </div>
+      <h2>翻找手记</h2>
     </div>
     <label class="blog-search-box">
-      <span>关键词</span>
-      <input type="search" data-blog-search data-local-only={import.meta.env.DEV ? "true" : undefined} placeholder="输入 AstrBot、插件、部署..." autocomplete="off" />
+      <input type="search" aria-label="搜索手记" data-blog-search data-local-only={import.meta.env.DEV ? "true" : undefined} placeholder="搜索手记、标签或图片来源" autocomplete="off" />
     </label>
+    <select data-journal-tag aria-label="筛选标签">
+      <option value="">全部标签</option>
+      {tags.map(tag => <option value={tag}>#{tag}</option>)}
+    </select>
     <div class="blog-search-results" data-blog-search-results aria-live="polite"></div>
   </section>
 
+  <div class="journal-tools" data-pagefind-ignore>
+    <div role="group" aria-label="浏览方式">
+      <button type="button" data-journal-view="notes" aria-pressed="true"><Icon name="tabler:book-2" />文章视图</button>
+      <button type="button" data-journal-view="gallery" aria-pressed="false">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          {[2, 11].flatMap(left => [2, 11].map(top => <rect x={left} y={top} width="7" height="7" rx="1.5" />))}
+        </svg>画廊视图
+      </button>
+    </div>
+    <button type="button" data-journal-random><Icon name="tabler:refresh" /><span>随机读一篇</span></button>
+  </div>
   <div class="archive-shelf">
     <aside class="archive-spine">
       <nav class="archive-tabs" aria-label="笔记分类">
@@ -77,13 +94,18 @@ const themeRoutePrefix = getThemePath("fuyukawa-kagari", "/").replace(/\/$/, "")
       <p data-archive-count aria-live="polite">{posts.length} 篇笔记</p>
       <MangaArt image="kagari-thinking" class="archive-companion" />
     </aside>
-  <section class="blog-timeline" aria-label="Blog timeline">
+  <div class="journal-results">
+  <p class="journal-empty" data-journal-empty hidden>没有符合条件的手记。<button type="button" data-journal-reset>清除筛选</button></p>
+  <section class="blog-timeline" aria-label="手记列表">
     {
       posts.map((post) => (
-        <article class="blog-timeline-item" data-entry-category={post.data.category}>
+        <article class="blog-timeline-item" data-entry-category={post.data.category}
+          data-tags={JSON.stringify(post.data.tags)} data-photo-count={post.photos.length}
+          data-has-gallery={post.data.gallery.length ? "true" : undefined}>
           <div class="timeline-date">
             <time datetime={post.updatedAt.toISOString()}>{formatter.format(post.updatedAt)}</time>
-            <span>updated</span>
+            <span>更新</span>
+            {post.data.gallery.length > 0 && <span class="journal-album-count">图集 · {post.photos.length} 张</span>}
           </div>
           <a class="post-row blog-post-row" href={getThemePath("fuyukawa-kagari", `/blog/${post.id}/`)}>
             <div class="post-cover-frame" style={getCoverStyle(post.cover)}>
@@ -94,7 +116,7 @@ const themeRoutePrefix = getThemePath("fuyukawa-kagari", "/").replace(/\/$/, "")
                 <span>{categoryLabel[post.data.category]}</span>
                 <time datetime={post.data.pubDate.toISOString()}>发布 {formatter.format(post.data.pubDate)}</time>
                 <time datetime={post.updatedAt.toISOString()}>更新 {formatter.format(post.updatedAt)}</time>
-                <span>{post.wordCount.toLocaleString("zh-CN")} 字</span>
+                <span>{post.wordCount || !post.photos.length ? `${post.wordCount.toLocaleString("zh-CN")} 字` : `${post.photos.length} 张图片`}</span>
               </div>
               <h2>{post.data.title}</h2>
               <p>{post.data.description}</p>
@@ -103,19 +125,41 @@ const themeRoutePrefix = getThemePath("fuyukawa-kagari", "/").replace(/\/$/, "")
               </div>
             </div>
           </a>
+          {post.photos.length > 0 && (
+            <div class="journal-card">
+              <JournalPhotos photos={post.photos} compact />
+              <div class="journal-caption">
+                <div class="journal-credit">
+                  <time datetime={post.data.pubDate.toISOString()}>{formatter.format(post.data.pubDate)}</time>
+                  <span>{[...new Set(post.photos.map(photo => photo.source))].join(" · ")}</span>
+                </div>
+                <h2><a href={getThemePath("fuyukawa-kagari", `/blog/${post.id}/`)}>{post.data.title}</a></h2>
+                <div class="journal-card-bottom">
+                  <div>{post.data.tags.map(tag => <button type="button" data-pick-tag={tag}>#{tag}</button>)}</div>
+                  <a data-astro-reload class="journal-download" href={post.photos[0].src} download aria-label={`下载「${post.data.title}」首图`} title="下载首图"><Icon name="tabler:arrow-down" /></a>
+                </div>
+              </div>
+            </div>
+          )}
         </article>
       ))
     }
   </section>
   </div>
-
+  </div>
+  <JournalViewer />
   </div>
 
+  <script>
+    import { setupJournal } from "../lib/journal-archive.mjs";
+    document.addEventListener("astro:page-load", setupJournal);
+  </script>
   <script is:inline data-astro-rerun>
     (() => {
     window.__fuyukawaSearchCleanup?.();
     const searchInput = document.querySelector("[data-blog-search]");
     const searchResults = document.querySelector("[data-blog-search-results]");
+    const archive = document.querySelector("[data-journal-archive]");
     const themeRoutePrefix = document.querySelector("[data-theme-route-prefix]")?.dataset.themeRoutePrefix ?? "";
     let pagefindReady;
 
@@ -163,6 +207,10 @@ const themeRoutePrefix = getThemePath("fuyukawa-kagari", "/").replace(/\/$/, "")
     };
 
     const fallbackLocalSearch = (query) => {
+      if (archive) {
+        searchResults.textContent = "";
+        return;
+      }
       const cards = [...document.querySelectorAll(".blog-post-row")];
       const lowerQuery = query.toLowerCase();
       const matches = cards
@@ -195,6 +243,7 @@ const themeRoutePrefix = getThemePath("fuyukawa-kagari", "/").replace(/\/$/, "")
       const version = ++searchVersion;
       window.clearTimeout(searchTimer);
       const query = searchInput.value.trim();
+      if (archive && searchResults) searchResults.textContent = "";
       if (!query) {
         if (searchResults) searchResults.innerHTML = "";
         return;
@@ -206,8 +255,14 @@ const themeRoutePrefix = getThemePath("fuyukawa-kagari", "/").replace(/\/$/, "")
         try {
           const pagefind = await loadPagefind();
           const search = await pagefind.search(query);
-          const data = await Promise.all(search.results.slice(0, 5).map((result) => result.data()));
+          const results = archive ? search.results : search.results.slice(0, 5);
+          const data = await Promise.all(results.map((result) => result.data()));
           if (version !== searchVersion || !searchInput?.isConnected) return;
+          if (archive) {
+            searchResults.textContent = "";
+            archive.dispatchEvent(new CustomEvent("journal:matches", { detail: data.map(item => toThemeHref(item.url)) }));
+            return;
+          }
 
           if (!data.length) {
             renderSearchState("没有找到相关笔记。");

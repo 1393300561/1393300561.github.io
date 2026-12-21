@@ -1,0 +1,221 @@
+/* Portrait mode only. The Cubism canvas keeps its original mask and dimensions. */
+body[data-fuyukawa] #waifu.stage-portrait {
+  --waifu-size: min(clamp(300px, 34vw, 470px), 66dvh);
+  left: 0 !important;
+  /* The floor anchor is the single reference for the character's bottom edge. */
+  bottom: max(0px, env(safe-area-inset-bottom)) !important;
+  filter: none;
+  isolation: isolate;
+}
+body[data-fuyukawa] #waifu.stage-portrait #live2d {
+  position: relative;
+  border: 0;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  mask: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  width: 100%;
+  height: 100%;
+}
+.stage-portrait #live2d * { pointer-events: none; }
+.stage-portrait :focus-visible { outline: 3px solid #b53763; outline-offset: 3px; }
+.stage-portrait .portrait-window {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.stage-portrait .portrait-aura,
+.stage-portrait .portrait-shine {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+.stage-portrait .portrait-aura {
+  inset: 13% 18% 7% 3%;
+  border-radius: 54% 46% 42% 58%;
+  background: radial-gradient(ellipse, #ffd7e965 0 28%, #fff1f000 70%);
+  filter: blur(10px);
+  opacity: .72;
+  transform: translateY(2%);
+}
+.stage-portrait .portrait-shine {
+  inset: 10% 14% 12% 3%;
+  border-radius: 50%;
+  background: linear-gradient(112deg, #ffffff00 36%, #ffffff40 47%, #ffffff00 58%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity .4s ease;
+}
+.stage-portrait.is-hovering .portrait-shine,
+.stage-portrait:focus-within .portrait-shine { opacity: .9; }
+.stage-portrait[data-portrait-state="laugh"] .portrait-aura {
+  background: radial-gradient(ellipse, #ffd18c80 0 28%, #fff1f000 70%);
+}
+.stage-portrait .portrait-floor-anchor {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  box-sizing: border-box;
+  border-top: 1px solid rgba(255, 255, 255, .58);
+  border-bottom: 1px solid rgba(181, 55, 99, .18);
+  background: rgba(255, 247, 251, .08);
+  box-shadow: 0 -1px 8px rgba(181, 55, 99, .14);
+  pointer-events: none;
+}
+.stage-portrait .portrait-layer {
+  position: absolute;
+  inset: 0;
+  transform: translate(var(--look-x, 0), var(--look-y, 0));
+  transition: transform 360ms ease-out;
+}
+.stage-portrait .portrait-sheet,
+.stage-portrait .portrait-legacy {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  aspect-ratio: 1312 / 1199;
+  transform-origin: 12% 100%;
+  transform: translateX(-3%) translateY(0) rotate(0deg) scale(1.05);
+  filter: saturate(1.04) drop-shadow(8px 0 10px #6e36533d) drop-shadow(0 8px 8px #6e36532b);
+}
+.stage-portrait .portrait-legacy {
+  display: none;
+  height: auto;
+  object-fit: contain;
+  object-position: left bottom;
+}
+.stage-portrait[data-portrait-render="layered"] .portrait-sheet { display: block; }
+.stage-portrait:not([data-portrait-render="layered"]) .portrait-sheet { display: none; }
+.stage-portrait:not([data-portrait-render="layered"]) .portrait-legacy { display: block; }
+.stage-portrait .portrait-sheet .portrait-plate {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: fill;
+}
+.stage-portrait .portrait-sheet .portrait-surface {
+  position: absolute;
+  display: block;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.stage-portrait .portrait-surface[data-expression="laugh"] { opacity: 0; }
+.stage-portrait[data-portrait-state="laugh"] .portrait-surface[data-expression="neutral"] { opacity: 0; }
+.stage-portrait[data-portrait-state="laugh"] .portrait-surface[data-expression="laugh"] { opacity: 1; }
+.stage-portrait .portrait-lights i {
+  position: absolute;
+  font: normal clamp(16px, 1.5vw, 24px)/1 Georgia, serif;
+  color: #ffc56a;
+  text-shadow: 0 1px 3px white, 0 -1px 2px white;
+}
+.stage-portrait i:nth-child(1) { left: 5%; top: 11%; }
+.stage-portrait i:nth-child(2) { right: 1%; top: 67%; color: #f991ad; }
+.stage-portrait i:nth-child(3) { left: 0; top: 28%; font-size: 12px; color: white; }
+body[data-fuyukawa] #waifu.stage-portrait #waifu-tips {
+  bottom: auto;
+  width: min(188px, 52vw) !important;
+  background: #fffaf8f5 !important;
+  border: 1px solid #f7bccd !important;
+  border-radius: 18px !important;
+  color: #793950 !important;
+  box-shadow: 0 6px 22px #76304a21 !important;
+  visibility: hidden;
+  transition: none;
+}
+.stage-portrait #waifu-tips::before { display: none; }
+body[data-fuyukawa] #waifu.stage-portrait #waifu-tool {
+  top: -34px !important;
+  right: auto !important;
+  left: calc(50% - 33px) !important;
+  flex-direction: row;
+  width: auto !important;
+  gap: 2px !important;
+  padding: 2px;
+  border-radius: 18px;
+  pointer-events: none;
+  transition: none;
+}
+body[data-fuyukawa] #waifu.stage-portrait.tools-below #waifu-tool {
+  top: 100% !important;
+}
+body[data-fuyukawa] #waifu.stage-portrait:is(:hover,:focus-within) #waifu-tool {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+.stage-portrait #waifu-tool :is(button,a) {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+body[data-fuyukawa] #waifu.stage-portrait #waifu-tool svg { fill: #b3456c !important; }
+@media (min-width: 761px) {
+  body[data-fuyukawa] #waifu.stage-portrait.dock-right {
+    left: 0 !important;
+    right: auto !important;
+  }
+  body[data-fuyukawa] #waifu.stage-portrait.tools-left #waifu-tool {
+    flex-direction: column;
+    top: calc(50% - 33px) !important;
+    left: -34px !important;
+  }
+}
+@media (max-width: 760px) {
+  body[data-fuyukawa] #waifu.stage-portrait {
+    --waifu-size: min(170px, 42vw, 31dvh);
+    left: 0 !important;
+    bottom: max(0px, env(safe-area-inset-bottom)) !important;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage-portrait.waifu-active :is(.portrait-sheet,.portrait-legacy) {
+    animation: portrait-breathe 4.8s ease-in-out infinite;
+  }
+  .stage-portrait.waifu-active .portrait-lights i { animation: portrait-glint 3.1s ease-in-out infinite; }
+  .stage-portrait .portrait-lights i:nth-child(2) { animation-delay: -1.6s; }
+  .stage-portrait.is-speaking .portrait-window { animation: portrait-greet .65s ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-portrait .portrait-layer { transform: none; transition: none; }
+  .stage-portrait .portrait-shine { transition: none; }
+  body[data-fuyukawa] #waifu.stage-portrait,
+  body[data-fuyukawa] #waifu.stage-portrait :is(#live2d,#waifu-tool,#waifu-tips) { transition: none; }
+}
+@keyframes portrait-glint {
+  0%, 100% { transform: scale(.78); opacity: .68; }
+  50% { transform: scale(1.12) rotate(18deg); opacity: 1; }
+}
+@keyframes portrait-greet {
+  32% { transform: translateY(-2%); }
+  72% { transform: translateY(-.6%); }
+}
+
+/* Yaya V2.1 layered WebP preview in portrait mode. The legacy images remain the fallback. */
+body[data-fuyukawa] #waifu.stage-portrait .portrait-window {
+  background: transparent;
+  border-color: transparent;
+}
+@keyframes portrait-breathe {
+  0%, 100% { transform: translateX(-3%) translateY(0) rotate(0deg) scale(1.05); }
+  50% { transform: translateX(-3%) translateY(-.8%) rotate(0deg) scale(1.065); }
+}

@@ -1,12 +1,15 @@
 ---
 import BaseLayout from "./BaseLayout.astro";
-import { categoryLabel } from "@/lib/site";
+import { categoryLabel, site } from "@/lib/site";
 import { getThemePath } from "@/core/themes/registry";
 import { Icon } from "astro-icon/components";
 import MangaArt from "../components/MangaArt.astro";
+import JournalPhotos from "../components/JournalPhotos.astro";
+import JournalViewer from "../components/JournalViewer.astro";
+import journalStyles from "../styles/journal.css?url";
 
 const { frontmatter } = Astro.props;
-const title = `${frontmatter.seoTitle ?? frontmatter.title} | Yuimi Lab`;
+const title = `${frontmatter.seoTitle ?? frontmatter.title} | ${site.name}`;
 const description = frontmatter.seoDescription ?? frontmatter.description;
 const date = new Intl.DateTimeFormat("zh-CN", {
   year: "numeric",
@@ -16,7 +19,7 @@ const date = new Intl.DateTimeFormat("zh-CN", {
 const headings = (Astro.props.headings ?? []).filter((heading) => heading.depth >= 2 && heading.depth <= 3);
 ---
 
-<BaseLayout title={title} description={description} isArticlePage article={frontmatter}>
+<BaseLayout title={title} description={description} isArticlePage article={frontmatter} stylesheets={frontmatter.gallery?.length ? [journalStyles] : []}>
   <div class="article-shell">
     {headings.length > 0 && (
       <details class="article-mobile-toc" data-pagefind-ignore>
@@ -42,6 +45,13 @@ const headings = (Astro.props.headings ?? []).filter((heading) => heading.depth 
       <div class="prose">
         <slot />
       </div>
+      {frontmatter.gallery?.length > 0 && (
+        <section class="journal-insert" aria-label="手记图集">
+          <h2>随页图集 <small>{frontmatter.gallery.length} 张</small></h2>
+          <JournalPhotos photos={frontmatter.gallery} />
+          <JournalViewer />
+        </section>
+      )}
       <footer class="article-colophon" data-pagefind-ignore>
         <MangaArt image="hand-note" />
         <div><span class="manga-handwritten">To be continued.</span><p>这一页，先写到这里。</p><a href={getThemePath("fuyukawa-kagari", "/blog/")}>再翻一篇笔记 <Icon name="tabler:arrow-right" aria-hidden="true" /></a></div>

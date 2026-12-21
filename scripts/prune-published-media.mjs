@@ -38,16 +38,20 @@ export async function prunePublishedMedia(root = dist, exclusions = excludedPubl
 }
 
 export async function planMediaExclusions(resolvedRoot, documents, exclusions) {
+  // Windows may pass an 8.3 short path for the temp directory while realpath()
+  // expands the target to its long form. Canonicalize the root first so the
+  // containment check compares paths in the same namespace.
+  const canonicalRoot = await realpath(resolvedRoot);
   const planned = [];
   for (const relative of exclusions) {
-    const target = path.resolve(resolvedRoot, relative);
-    if (!within(resolvedRoot, target)) throw new Error(`Unsafe media path: ${relative}`);
+    const target = path.resolve(canonicalRoot, relative);
+    if (!within(canonicalRoot, target)) throw new Error(`Unsafe media path: ${relative}`);
     let info;
     try { info = await lstat(target); } catch (error) {
       if (error.code === "ENOENT") continue;
       throw error;
     }
-    if (!info.isFile() || !within(resolvedRoot, await realpath(target))) {
+    if (!info.isFile() || !within(canonicalRoot, await realpath(target))) {
       throw new Error(`Not a regular build file: ${relative}`);
     }
     // Check basenames too: catches relative and escaped-URL references conservatively.

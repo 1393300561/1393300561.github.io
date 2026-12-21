@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <filter id="feather" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="17"/>
+    </filter>
+    <mask id="distance" maskUnits="userSpaceOnUse" x="0" y="0" width="1280" height="720">
+      <rect width="1280" height="720" fill="white"/>
+      <g fill="black" filter="url(#feather)">
+        <path d="M302 284 Q249 236 303 188 L315 134 Q366 65 437 65 Q476 9 530 46 L553 118 Q658 131 641 233 L625 249 Q652 309 671 361 L742 412 L823 428 L967 472 Q1032 507 958 634 L859 749 H417 L414 666 Q268 639 335 572 Q191 578 243 461 Z"/>
+        <path opacity=".55" d="M600 362 Q696 184 798 176 Q852 116 903 190 L1044 222 Q956 343 764 367 L714 430 Z"/>
+      </g>
+    </mask>
+  </defs>
+  <rect width="1280" height="720" fill="white" mask="url(#distance)"/>
+</svg>

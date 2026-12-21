@@ -1,0 +1,12 @@
+.tea-room-shell{width:min(1120px,90%);margin:10px auto 24px;padding:24px;border:1px solid #f1d6da;border-radius:24px;background:#fffaf9e8;box-shadow:0 12px 32px #a74c6b12}
+.tea-room-preview{display:flex;justify-content:space-between;align-items:end;gap:22px}
+.tea-room-preview>div{min-width:0}
+.tea-room-preview .tea-room-kicker{margin:0 0 5px;color:#bd6b84;font:700 11px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.18em}
+.tea-room-preview h2{margin:0 0 8px;color:#71364d;font-size:clamp(25px,3vw,34px);line-height:1.15}
+.tea-room-preview p{margin:0;color:#7c5a68;font-size:14px;line-height:1.65}
+.tea-room-preview .tea-room-preview-status{margin-top:8px;color:#ad5573;font-size:12px}
+.tea-room-preview button{flex:0 0 auto;min-height:42px;padding:10px 17px;border:0;border-radius:999px;background:linear-gradient(135deg,#c45478,#e37891);color:#fff;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 5px 14px #b94e7040}
+.tea-room-preview button:hover{filter:brightness(1.04)}
+.tea-room-preview button:disabled{opacity:.68;cursor:wait}
+.tea-room-preview button:focus-visible{outline:3px solid #b53763;outline-offset:4px}
+@media(max-width:760px){.tea-room-shell{width:92%;padding:18px 14px}.tea-room-preview{align-items:start;flex-direction:column;gap:14px}.tea-room-preview button{width:100%}}

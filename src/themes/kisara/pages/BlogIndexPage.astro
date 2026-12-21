@@ -30,6 +30,8 @@ const timelineYears = posts.reduce((groups, post) => {
 
 const coverPresentation = await getKisaraCoverPresentation(posts);
 const archiveCoverSizes = "(max-width: 760px) 112px, (max-width: 1100px) 45vw, 380px";
+const coverPositionStyle = (view: "archive" | "timeline", position?: string) =>
+  position && position !== "50% 32%" ? `; --${view}-cover-position: ${position}` : "";
 const signalTitle = "Every signal";
 const blogGlyphs = [...new Map(blogLettering.map(letter => [letter.character, letter.outline] as const))];
 const pickupPosts = posts.slice(0, 3);
@@ -226,7 +228,7 @@ const pickupFocus: Record<string, string> = {
           data-post-id={post.id}
           data-category={post.data.category}
           data-search={[post.data.title, post.data.description, ...post.data.tags].join(" ").toLowerCase()}
-          style={`--archive-order: ${index}; --archive-cover-position: ${cover?.position ?? "50% 32%"};`}
+          style={`--archive-order: ${index}${coverPositionStyle("archive", cover?.position)}`}
         >
           <figure data-cover-fit={cover?.fit ?? "portrait"}>
             {hasTransparentCover(post.data.cover) && (
@@ -287,7 +289,7 @@ const pickupFocus: Record<string, string> = {
                     data-category={post.data.category}
                     data-kisara-record
                     data-post-id={post.id}
-                    style={`--timeline-order: ${index}; --timeline-cover-position: ${cover?.position ?? "50% 32%"};`}
+                    style={`--timeline-order: ${index}${coverPositionStyle("timeline", cover?.position)}`}
                   >
                     <time datetime={postDate.toISOString()}>
                       <strong>{month}.{day}</strong>

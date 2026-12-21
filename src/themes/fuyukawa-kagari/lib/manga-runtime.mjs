@@ -217,23 +217,30 @@ export function mountAlbum(root) {
   return () => handlers.forEach((remove) => remove());
 }
 
-export function mountArchive(root) {
+export function mountArchive(root, { matches = () => true, onFilter = () => {} } = {}) {
   const tabs = [...root.querySelectorAll("[data-archive-category]")];
   const entries = [...root.querySelectorAll("[data-entry-category]")];
   const count = root.querySelector("[data-archive-count]");
+  let category = "all";
+  const filter = () => {
+    let visible = 0;
+    entries.forEach((entry) => {
+      entry.hidden = (category !== "all" && entry.dataset.entryCategory !== category) || !matches(entry);
+      if (!entry.hidden) visible++;
+    });
+    if (count) count.textContent = `${visible} 篇笔记`;
+    onFilter(visible);
+  };
   const handlers = tabs.map((tab) => {
     const choose = () => {
-      const category = tab.dataset.archiveCategory;
-      let visible = 0;
+      category = tab.dataset.archiveCategory;
       tabs.forEach((item) => item.setAttribute("aria-pressed", String(item === tab)));
-      entries.forEach((entry) => {
-        entry.hidden = category !== "all" && entry.dataset.entryCategory !== category;
-        if (!entry.hidden) visible++;
-      });
-      if (count) count.textContent = `${visible} 篇笔记`;
+      filter();
     };
     tab.addEventListener("click", choose);
     return () => tab.removeEventListener("click", choose);
   });
+  root.addEventListener("journal:filter", filter);
+  handlers.push(() => root.removeEventListener("journal:filter", filter));
   return () => handlers.forEach((remove) => remove());
 }

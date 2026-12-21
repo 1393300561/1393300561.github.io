@@ -1,0 +1,183 @@
+---
+import { Icon } from "astro-icon/components";
+import { kagariAsset } from "../assets";
+
+const wallpapers = [
+  { id: "3735447194", title: "愿予你安然一梦", alt: "少女闭着眼，怀里捧着发光的梦境水晶球", focus: "21%", tags: "梦境 粉色 动态", resolution: "4K" },
+  { id: "3720360451", title: "星海回眸", alt: "蓝色星光落在水面，长发少女侧身回望", focus: "52%", tags: "星海 蓝色 动态", resolution: "4K" },
+  { id: "3731824250", title: "星轨之间", alt: "两位少女在星空下相依，周围环绕着锁链与碎片", focus: "78%", tags: "星轨 紫色 动态", resolution: "4K" },
+  { id: "3734243396", title: "云端花信", alt: "少女侧卧在粉蓝色的云海间，身边飘着花瓣与泡沫", focus: "18%", format: "jpg", tags: "云海 粉蓝 静态", resolution: "4K" }
+];
+const illustrations = [
+  { file: "denia-live-4k", title: "Denia 星光回响", alt: "粉色角色在星光与花瓣中回望", tags: "Denia 星光 动态", resolution: "4K", id: "3731667543" },
+  { file: "floro-frame-4k", title: "芙洛洛 框中艺术", alt: "芙洛洛在装饰性画框与光影中呈现", tags: "芙洛洛 画框 动态", resolution: "4K", id: "3399318016" },
+  { file: "summer-dream-4k", title: "沉睡的夏日梦", alt: "粉色角色在夏日梦境画面中安静停留", tags: "夏日 梦境 动态", resolution: "4K", id: "3738374514" },
+  { file: "denia-preview", title: "Denia 角色预览", alt: "粉色角色的方形预览图", tags: "Denia 预览 待补原图", resolution: "预览", id: "3751859901", format: "webp" }
+];
+---
+
+<section class="picture-shelf" id="gallery" aria-labelledby="gallery-title">
+  <header class="shelf-head">
+    <h2 id="gallery-title">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="9" cy="10" r="2"/><path d="m5 19 5-5 3 3 4-5 4 4"/></svg>
+      画廊 <small>Gallery</small>
+    </h2>
+    <div class="album-switch" role="group" aria-label="画廊分类">
+      <button type="button" aria-controls="workshop-prints" aria-pressed="true">工坊壁纸</button>
+      <button type="button" aria-controls="illustration-prints" aria-pressed="false">插画收藏</button>
+    </div>
+    <label class="gallery-search">
+      <span class="sr-only">筛选画廊内容</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
+      <input type="search" data-gallery-search placeholder="搜索标题或标签" />
+    </label>
+    <button type="button" data-random-picture>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c6 0 8 12 14 12h2m-4-4 4 4-4 4M3 18h2c2 0 3.5-1.5 5-3.4m4-5.2C15.5 7.5 17 6 19 6h2m-4-4 4 4-4 4"/></svg>
+      随机看一张
+    </button>
+  </header>
+  <div class="gallery-note" aria-live="polite">
+    <span><b data-gallery-count>4</b> 件作品</span>
+    <span>优先展示本地高清原图</span>
+    <a href="https://mc.kurogames.com/main/news" target="_blank" rel="noopener noreferrer">查看官方素材来源 ↗</a>
+  </div>
+  <div class="picture-grid" id="workshop-prints">
+    {wallpapers.map(({ id, title, alt, focus, format = "webp", tags, resolution }, index) => (
+      <a class="picture-print" href={kagariAsset(`gallery/${id}-4k.${format}`)} data-workshop={id} data-tags={tags} data-preview={kagariAsset(`gallery/${id}-loop.webp`)} aria-haspopup="dialog">
+        <img src={kagariAsset(`gallery/${id}.webp`)} alt={alt} width="1152" height="648" style={{ objectPosition: `${focus} 50%` }} loading="lazy" decoding="async" />
+        <span><b>{title}</b><small>0{index + 1}</small></span>
+        <i class="picture-tags">{tags}</i>
+        <em class="picture-quality">{resolution}</em>
+      </a>
+    ))}
+  </div>
+  <div class="picture-grid" id="illustration-prints">
+    {illustrations.map((picture, index) => (
+      <a class="picture-print" href={kagariAsset(`gallery/${picture.file}.${picture.format ?? "webp"}`)} data-workshop={picture.id} data-tags={picture.tags} data-local="true" aria-haspopup="dialog">
+        <img src={kagariAsset(`gallery/${picture.file}.webp`)} alt={picture.alt} width="760" height="504" loading="lazy" decoding="async" />
+        <span><b>{picture.title}</b><small>0{index + 1}</small></span>
+        <i class="picture-tags">{picture.tags}</i>
+        <em class="picture-quality">{picture.resolution ?? "收藏"}</em>
+      </a>
+    ))}
+  </div>
+  <aside class="gallery-sources" aria-label="高质量素材来源">
+    <strong>素材来源入口</strong>
+    <span>下载前请核对原作者许可，本站只把可核验来源作为参考。</span>
+    <a href="https://mc.kurogames.com/main/news" target="_blank" rel="noopener noreferrer">鸣潮官方网站</a>
+    <a href="https://steamcommunity.com/workshop/browse/?appid=431960&amp;searchtext=达尼娅" target="_blank" rel="noopener noreferrer">Wallpaper Engine 工坊</a>
+    <a href="https://wutheringwaves.fandom.com/zh/wiki/%E8%BE%BE%E5%A6%AE%E5%A8%85" target="_blank" rel="noopener noreferrer">角色资料页</a>
+  </aside>
+  <dialog class="picture-viewer" aria-labelledby="picture-name">
+    <form method="dialog"><button aria-label="关闭大图"><Icon name="tabler:x" /></button></form>
+    <img data-full-picture alt="" width="760" height="504" />
+    <div class="picture-controls">
+      <button type="button" aria-label="上一张"><Icon name="tabler:arrow-left" /></button>
+      <div aria-live="polite"><strong id="picture-name"></strong><span data-position></span></div>
+      <button type="button" aria-label="下一张"><Icon name="tabler:arrow-right" /></button>
+    </div>
+    <div class="workshop-info" hidden>
+      <a data-source target="_blank" rel="noopener noreferrer">创意工坊 ↗</a>
+      <a data-original target="_blank" rel="noopener noreferrer">打开 4K 大图 ↗</a>
+      <button type="button" data-motion></button>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  function setupAlbum() {
+    const shelf = document.querySelector<HTMLElement>(".picture-shelf");
+    if (!shelf || shelf.dataset.ready) return;
+    const viewer = shelf.querySelector("dialog");
+    if (!viewer?.showModal) return;
+    shelf.dataset.ready = "true";
+    const groups = Array.from(shelf.querySelectorAll<HTMLElement>(".picture-grid"));
+    const filters = shelf.querySelectorAll<HTMLButtonElement>(".album-switch button");
+    const search = shelf.querySelector<HTMLInputElement>("[data-gallery-search]");
+    const count = shelf.querySelector<HTMLElement>("[data-gallery-count]");
+    let links: HTMLAnchorElement[] = [];
+    let current = -1;
+    function selectGroup(active: HTMLButtonElement) {
+      const selected = groups.find(group => group.id === active.getAttribute("aria-controls"))!;
+      filters.forEach(button => button.setAttribute("aria-pressed", String(button === active)));
+      groups.forEach(group => group.hidden = group !== selected);
+      applySearch(selected);
+      current = -1;
+    }
+    function applySearch(selected = groups.find(group => !group.hidden)!) {
+      const query = search?.value.trim().toLowerCase() || "";
+      selected.querySelectorAll<HTMLAnchorElement>(".picture-print").forEach(link => {
+        link.hidden = Boolean(query && !`${link.textContent} ${link.dataset.tags}`.toLowerCase().includes(query));
+      });
+      links = Array.from(selected.querySelectorAll<HTMLAnchorElement>(".picture-print:not([hidden])"));
+      if (count) count.textContent = String(links.length);
+    }
+    filters.forEach(button => button.onclick = () => selectGroup(button));
+    search?.addEventListener("input", () => applySearch());
+    selectGroup(filters[0]);
+    const photo = viewer.querySelector("img")!;
+    const [previous, next] = viewer.querySelectorAll<HTMLButtonElement>(".picture-controls button");
+    const info = viewer.querySelector<HTMLElement>(".workshop-info")!;
+    const source = info.querySelector<HTMLAnchorElement>("[data-source]")!;
+    const original = info.querySelector<HTMLAnchorElement>("[data-original]")!;
+    const motion = info.querySelector("button")!;
+    let animate = false;
+    function renderPreview() {
+      const link = links[current];
+      const preview = animate && link.dataset.preview;
+      viewer!.classList.toggle("is-preview", Boolean(preview));
+      photo.src = preview || link.href;
+      motion.textContent = preview ? "返回 4K 静图" : "低清动态预览";
+    }
+    motion.onclick = () => {
+      animate = !animate;
+      renderPreview();
+    };
+    viewer.addEventListener("close", () => photo.removeAttribute("src"));
+    function show(index: number) {
+      current = (index + links.length) % links.length;
+      const link = links[current];
+      const id = link.dataset.workshop;
+      viewer!.classList.toggle("is-workshop", Boolean(id));
+      info.hidden = !id;
+      if (id) {
+        source.href = `https://steamcommunity.com/sharedfiles/filedetails/?id=${id}`;
+        source.title = `创意工坊 · ${id}`;
+        original.href = link.href;
+      }
+      photo.alt = link.querySelector("img")!.alt;
+      animate = false;
+      renderPreview();
+      viewer!.querySelector("#picture-name")!.textContent = link.querySelector("b")!.textContent;
+      viewer!.querySelector("[data-position]")!.textContent = `${current + 1} / ${links.length}`;
+      if (!viewer!.open) viewer!.showModal();
+    }
+    shelf.querySelectorAll<HTMLAnchorElement>(".picture-print").forEach(link => link.addEventListener("click", event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      show(links.indexOf(link));
+    }));
+    shelf.querySelector("[data-random-picture]")?.addEventListener("click", () => {
+      if (!links.length) return;
+      const choices = current < 0 ? links.length : links.length - 1;
+      show(current + 1 + Math.floor(Math.random() * choices));
+    });
+    previous.onclick = () => show(current - 1);
+    next.onclick = () => show(current + 1);
+    viewer.addEventListener("click", event => {
+      if (event.target === viewer) viewer.close();
+    });
+    viewer.addEventListener("keydown", event => {
+      if (event.key === "ArrowLeft") previous.click();
+      if (event.key === "ArrowRight") next.click();
+    });
+    let start = 0;
+    photo.addEventListener("touchstart", event => { start = event.touches[0].clientX; }, { passive: true });
+    photo.addEventListener("touchend", event => {
+      const distance = event.changedTouches[0].clientX - start;
+      if (Math.abs(distance) > 50) show(current + (distance > 0 ? -1 : 1));
+    }, { passive: true });
+  }
+  setupAlbum();
+  document.addEventListener("astro:page-load", setupAlbum);
+</script>

@@ -10,21 +10,17 @@ const chapters: { route: string; label: string; title: string; note: string; ima
   { route: "/about/", label: "04 / Dear reader", title: "关于这里的我", note: "喜欢的故事，总想与你聊聊", image: "hand-note", sticker: "kagari-cozy" }
 ];
 ---
-<section class="chapter-rail" data-manga-rail aria-labelledby="chapter-rail-title">
+<section class="chapter-rail" aria-labelledby="chapter-rail-title">
   <div class="chapter-rail-stage">
     <header class="manga-section-heading">
       <div><p class="section-kicker">A little table of contents</p><h2 id="chapter-rail-title">故事，从哪一页开始？</h2></div>
-      <div class="manga-rail-status">
-        <span data-rail-position aria-live="polite">01 / 04</span>
-        <span class="manga-rail-progress" data-rail-progress aria-hidden="true"></span>
-      </div>
     </header>
-    <div class="chapter-track" id="home-chapters" data-rail-track tabindex="0" aria-label="手帖章节">
-      {chapters.map((chapter, index) => (
-        <a class="chapter-leaf" data-sticker-shape={chapter.sticker === "kagari-rest" ? "wide" : undefined} data-rail-active={index === 0 ? "true" : undefined} href={getThemePath("fuyukawa-kagari", chapter.route)}>
+    <div class="chapter-track" id="home-chapters">
+      {chapters.map((chapter) => (
+        <a class="chapter-leaf" href={getThemePath("fuyukawa-kagari", chapter.route)}>
           <span class="chapter-number">{chapter.label}</span>
           <div class="chapter-picture"><MangaArt image={chapter.image} /></div>
-          <MangaArt image={chapter.sticker} class={chapter.sticker === "kagari-rest" ? "chapter-sticker chapter-sticker--wide" : "chapter-sticker"} />
+          <MangaArt image={chapter.sticker} class="chapter-sticker" />
           <div class="chapter-caption"><h3>{chapter.title}</h3><p>{chapter.note}</p></div>
           <Icon name="tabler:arrow-up" class="chapter-arrow" aria-hidden="true" />
         </a>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { site } from "@/lib/site";
 import worksStylesheet from "../styles/works.css?url";
 import { Icon } from "astro-icon/components";
 import { projectEntries } from "@/core/data/projects";
@@ -68,8 +69,8 @@ const groups = [
 ---
 
 <BaseLayout
-  title="Works | Yuimi Lab"
-  description="Yuimi Lab 的项目手帐：博客、AstrBot 插件、Codex 工具与经验记录。"
+  title={`作品 | ${site.name}`}
+  description="项目手帐：博客、AstrBot 插件、Codex 工具与经验记录。"
   stylesheets={[worksStylesheet]}
 >
   <section class="yuimi-works" data-yuimi-works aria-labelledby="works-title">

@@ -1,0 +1,94 @@
+---
+import { Icon } from "astro-icon/components";
+---
+<dialog class="journal-viewer" data-journal-viewer data-pagefind-ignore aria-label="手记大图预览">
+  <div class="journal-viewer-head">
+    <span aria-live="polite" data-position></span>
+    <button type="button" data-close autofocus aria-label="关闭预览">×</button>
+  </div>
+  <div class="journal-stage">
+    <img data-large alt="" />
+    <button type="button" data-step="-1" aria-label="上一张"><Icon name="tabler:chevron-left" /></button>
+    <button type="button" data-step="1" aria-label="下一张"><Icon name="tabler:chevron-right" /></button>
+    <p data-failed hidden>图片未能加载，请检查图片路径。</p>
+  </div>
+  <div class="journal-viewer-foot">
+    <div><strong data-caption></strong><a data-credit target="_blank" rel="noopener noreferrer"></a></div>
+    <a data-download download data-astro-reload><Icon name="tabler:arrow-down" />下载原图</a>
+  </div>
+</dialog>
+
+<script>
+  import type { BlogPost } from "@/core/content/blog";
+
+  function setupViewer() {
+    const dialog = document.querySelector<HTMLDialogElement>("[data-journal-viewer]");
+    if (!dialog || dialog.dataset.bound) return;
+    dialog.dataset.bound = "true";
+    const image = dialog.querySelector<HTMLImageElement>("[data-large]")!;
+    const caption = dialog.querySelector<HTMLElement>("[data-caption]")!;
+    const position = dialog.querySelector<HTMLElement>("[data-position]")!;
+    const credit = dialog.querySelector<HTMLAnchorElement>("[data-credit]")!;
+    const download = dialog.querySelector<HTMLAnchorElement>("[data-download]")!;
+    const failed = dialog.querySelector<HTMLElement>("[data-failed]")!;
+    const steps = dialog.querySelectorAll<HTMLButtonElement>("[data-step]");
+    let photos: BlogPost["data"]["gallery"] = [];
+    let current = 0;
+
+    function show(index: number) {
+      current = (index + photos.length) % photos.length;
+      const photo = photos[current];
+      image.hidden = true;
+      failed.hidden = true;
+      image.alt = photo.alt;
+      image.src = photo.src;
+      caption.textContent = photo.alt;
+      position.textContent = `${current + 1} / ${photos.length}`;
+      credit.textContent = photo.source + (photo.sourceUrl ? " ↗" : "");
+      if (photo.sourceUrl) credit.href = photo.sourceUrl;
+      else credit.removeAttribute("href");
+      download.href = photo.src;
+      steps.forEach(button => button.hidden = photos.length < 2);
+    }
+    image.onload = () => {
+      dialog.style.setProperty("--photo-ratio", String(image.naturalWidth / image.naturalHeight));
+      image.hidden = false;
+    };
+    image.onerror = () => { failed.hidden = false; };
+    const open = (event: Event) => {
+      if (event instanceof MouseEvent && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
+      const link = (event.target as Element).closest<HTMLAnchorElement>("[data-photo-index]");
+      const group = link?.closest<HTMLElement>("[data-journal-photos]");
+      if (!group || !link) return;
+      event.preventDefault();
+      photos = JSON.parse(group.dataset.journalPhotos!);
+      show(event instanceof CustomEvent ? event.detail : Number(link.dataset.photoIndex));
+      dialog.showModal();
+    };
+    document.querySelectorAll("[data-journal-photos]").forEach(group => {
+      group.addEventListener("click", open);
+      group.addEventListener("journal:open", open);
+    });
+    steps.forEach(button => button.onclick = () => show(current + Number(button.dataset.step)));
+    dialog.querySelector<HTMLButtonElement>("[data-close]")!.onclick = () => dialog.close();
+    dialog.onclick = event => { if (event.target === dialog) dialog.close(); };
+    dialog.onkeydown = event => {
+      if (event.key === "ArrowLeft") show(current - 1);
+      if (event.key === "ArrowRight") show(current + 1);
+    };
+    const stage = dialog.querySelector<HTMLElement>(".journal-stage")!;
+    let start: Touch | undefined;
+    stage.ontouchstart = event => { start = event.touches.length === 1 ? event.touches[0] : undefined; };
+    stage.ontouchend = event => {
+      if (!start || photos.length < 2) return;
+      const distance = event.changedTouches[0].clientX - start.clientX;
+      if (Math.abs(distance) > Math.max(50, Math.abs(event.changedTouches[0].clientY - start.clientY))) {
+        show(current + (distance > 0 ? -1 : 1));
+      }
+      start = undefined;
+    };
+    document.addEventListener("astro:before-swap", () => dialog.close(), { once: true });
+  }
+  setupViewer();
+  document.addEventListener("astro:page-load", setupViewer);
+</script>

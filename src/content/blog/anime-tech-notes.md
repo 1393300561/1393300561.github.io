@@ -6,6 +6,27 @@ updatedDate: 2026-05-17
 cover: "/blog-covers/cover-10.webp"
 tags: ["Design", "Anime", "Personal Site"]
 category: "anime"
+gallery:
+  - src: /themes/fuyukawa-kagari/assets/gallery/3735447194-4k.webp
+    thumb: /themes/fuyukawa-kagari/assets/gallery/3735447194.webp
+    alt: 愿予你安然一梦 · 怀里的水晶球
+    source: 创意工坊
+    sourceUrl: https://steamcommunity.com/sharedfiles/filedetails/?id=3735447194
+  - src: /themes/fuyukawa-kagari/assets/gallery/3720360451-4k.webp
+    thumb: /themes/fuyukawa-kagari/assets/gallery/3720360451.webp
+    alt: 星海回眸 · 蓝色星光下的水面
+    source: 创意工坊
+    sourceUrl: https://steamcommunity.com/sharedfiles/filedetails/?id=3720360451
+  - src: /themes/fuyukawa-kagari/assets/gallery/3731824250-4k.webp
+    thumb: /themes/fuyukawa-kagari/assets/gallery/3731824250.webp
+    alt: 星轨之间 · 星空下相依的身影
+    source: 创意工坊
+    sourceUrl: https://steamcommunity.com/sharedfiles/filedetails/?id=3731824250
+  - src: /themes/fuyukawa-kagari/assets/gallery/3734243396-4k.jpg
+    thumb: /themes/fuyukawa-kagari/assets/gallery/3734243396.webp
+    alt: 云端花信 · 粉蓝色的云海
+    source: 创意工坊
+    sourceUrl: https://steamcommunity.com/sharedfiles/filedetails/?id=3734243396
 ---
 
 二次元风格并不等于把页面塞满角色图、荧光色和大面积装饰
