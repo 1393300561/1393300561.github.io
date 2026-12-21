@@ -1,7 +1,8 @@
 const art = "/themes/fuyukawa-kagari/assets/";
 const yayaV2 = "about/daniya/yaya-v2/";
 export const portraitModelContract = Object.freeze({
-  mode: "portrait-v2",
+  mode: "circular-avatar",
+  avatar: "about/daniya/avatar.webp",
   neutral: "about/daniya/yaya-companion.webp",
   laugh: "about/daniya/yaya-companion-laugh.webp",
   live2dModel: "/themes/fuyukawa-kagari/live2d/yaya/model3.json",
@@ -23,6 +24,7 @@ export const portraitModelContract = Object.freeze({
 });
 
 const portraitAssets = {
+  avatar: art + portraitModelContract.avatar,
   neutral: art + portraitModelContract.neutral,
   laugh: art + portraitModelContract.laugh,
   fallback: art + portraitModelContract.fallback,
@@ -66,34 +68,23 @@ export function portraitLayerPlacement(bounds, canvas = portraitModelContract.la
 export function mountPortrait({ name, css, hide }) {
   const root = document.createElement("div");
   root.id = "waifu";
-  root.className = "stage-portrait portrait-v2";
+  root.className = "stage-portrait portrait-circle";
   root.dataset.companionRuntime = portraitModelContract.mode;
-  root.dataset.portraitRender = "layered";
+  root.dataset.portraitRender = "avatar";
   root.dataset.portraitState = "neutral";
-  const { plate, canvas } = portraitModelContract.layered;
-  const expressionMarkup = portraitAssets.layers.map(({ state, part, src, bounds }) => {
-    const [x, y, width, height] = bounds;
-    return `<img class="portrait-surface" data-expression="${state}" data-portrait-layer="${part}" alt="" draggable="false" decoding="async" width="${width}" height="${height}" src="${src}" style="${portraitLayerPlacement(bounds, canvas)}" />`;
-  }).join("");
   root.innerHTML = `
     <button type="button" id="live2d" aria-describedby="waifu-tips">
       <span class="portrait-window" aria-hidden="true">
-        <span class="portrait-aura"></span>
         <span class="portrait-layer">
-          <span class="portrait-sheet">
-            <img class="portrait-plate" alt="" draggable="false" decoding="async" width="${plate.width}" height="${plate.height}" src="${portraitAssets.plate}" />
-            ${expressionMarkup}
-          </span>
-          <img class="portrait-legacy" alt="" draggable="false" decoding="async" />
+          <img class="portrait-avatar" alt="" draggable="false" decoding="async" width="640" height="640" src="${portraitAssets.avatar}" />
         </span>
         <span class="portrait-shine"></span>
       </span>
-      <span class="portrait-floor-anchor" aria-hidden="true"></span>
       <span class="portrait-lights" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></span>
     </button>
     <div id="waifu-tips" role="status" aria-live="polite"></div>
     <div id="waifu-tool">
-      <a download="birthday.webp" title="保存立绘" aria-label="保存立绘"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l2 3h3a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3zm4 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6z" fill-rule="evenodd"/></svg></a>
+      <a download="daniya-avatar.webp" title="保存头像" aria-label="保存头像"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l2 3h3a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3zm4 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6z" fill-rule="evenodd"/></svg></a>
       <button type="button" title="收起看板娘" aria-label="收起看板娘"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 12 10 18 4 20 6 14 12 20 18 18 20 12 14 6 20 4 18 10 12 4 6Z"/></svg></button>
     </div>`;
   // Keep the lazy style with its owner through Astro page swaps.
@@ -103,8 +94,7 @@ export function mountPortrait({ name, css, hide }) {
   const button = root.querySelector("#live2d");
   button.setAttribute("aria-label", name + "看板娘，点击对话，拖动可移动");
   const tips = root.querySelector("#waifu-tips");
-  const layeredImages = [...button.querySelectorAll(".portrait-sheet img")];
-  const legacyImage = button.querySelector(".portrait-legacy");
+  const avatarImage = button.querySelector(".portrait-avatar");
   const save = root.querySelector("a");
   const controller = new AbortController();
   const options = { signal: controller.signal };
@@ -148,21 +138,6 @@ export function mountPortrait({ name, css, hide }) {
   const setExpression = (state) => {
     root.classList.toggle("is-laughing", state === "laugh");
     root.dataset.portraitState = state;
-    if (root.dataset.portraitRender === "flat") {
-      legacyImage.src = state === "laugh" ? portraitAssets.laugh : portraitAssets.neutral;
-    }
-  };
-  const showFlatFallback = () => {
-    if (root.dataset.portraitRender !== "layered") return;
-    root.dataset.portraitRender = "flat";
-    setSaveTarget(portraitAssets.neutral, "yaya-companion.webp");
-    legacyImage.src = root.dataset.portraitState === "laugh" ? portraitAssets.laugh : portraitAssets.neutral;
-  };
-  const showProfileFallback = () => {
-    if (root.dataset.portraitRender === "profile") return;
-    root.dataset.portraitRender = "profile";
-    setSaveTarget(portraitAssets.fallback, "profile.webp");
-    legacyImage.src = portraitAssets.fallback;
   };
   const showLaugh = () => {
     clearTimeout(laughTimer);
@@ -230,13 +205,19 @@ export function mountPortrait({ name, css, hide }) {
     });
   }, { ...options, passive: true });
 
-  layeredImages.forEach((image) => {
-    image.addEventListener("error", showFlatFallback, { ...options, once: true });
-  });
-  legacyImage.addEventListener("error", () => {
-    if (root.dataset.portraitRender === "flat") showProfileFallback();
+  avatarImage.addEventListener("error", () => {
+    if (root.dataset.portraitRender === "avatar") {
+      root.dataset.portraitRender = "profile";
+      setSaveTarget(portraitAssets.fallback, "profile.webp");
+      avatarImage.src = portraitAssets.fallback;
+      return;
+    }
+    if (root.dataset.portraitRender === "profile") {
+      root.dataset.portraitRender = "hidden";
+      avatarImage.removeAttribute("src");
+    }
   }, options);
-  setSaveTarget(portraitAssets.composite, "yaya-companion-v2.webp");
+  setSaveTarget(portraitAssets.avatar, "daniya-avatar.webp");
   dock();
   document.body.append(root);
   welcome = setTimeout(() => {

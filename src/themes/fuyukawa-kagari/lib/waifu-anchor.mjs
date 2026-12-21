@@ -1,5 +1,5 @@
 export function clampWaifuPosition(left, top, width, height, viewportWidth, viewportHeight) {
-  const margin = 0;
+  const margin = 8;
   const clamp = (value, maximum) => Math.min(Math.max(margin, maximum - margin), Math.max(margin, value));
   return {
     left: clamp(left, viewportWidth - width),

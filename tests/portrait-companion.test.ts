@@ -31,22 +31,26 @@ test("home chooses the local illustration before any remote widget loading", () 
   assert.match(module, /controller\.abort\(\)/);
   assert.match(css, /prefers-reduced-motion: no-preference/);
   assert.match(css, /prefers-reduced-motion: reduce/);
-  assert.match(module, /portrait-floor-anchor/);
-  assert.match(css, /portrait-floor-anchor[\s\S]*bottom: 0/);
-  assert.doesNotMatch(css, /portrait-breathe[\s\S]*rotate\(-/);
-  assert.match(module, /portrait-v2/);
+  assert.match(css, /border-radius:\s*50%/);
+  assert.match(css, /mask-image:\s*none/);
+  assert.doesNotMatch(css, /@keyframes portrait-breathe\s*\{(?:[^{}]|\{[^}]*\})*rotate\(-/);
+  assert.equal(portraitModelContract.mode, "circular-avatar");
+  assert.equal(portraitModelContract.avatar, "about/daniya/avatar.webp");
+  assert.equal(portraitModelContract.fallback, "profile.webp");
+  assert.match(module, /portrait-circle/);
+  assert.match(module, /portrait-avatar/);
+  assert.match(module, /root\.dataset\.portraitRender = "avatar"/);
+  assert.match(module, /root\.dataset\.portraitRender = "profile"/);
+  assert.match(module, /root\.dataset\.portraitRender = "hidden"/);
   assert.match(module, /portraitModelContract/);
-  for (const path of ["about/daniya/yaya-companion.webp", "about/daniya/yaya-companion-laugh.webp", "profile.webp"]) {
+  for (const path of ["about/daniya/avatar.webp", "profile.webp"]) {
     const bytes = readFileSync(new URL("../public/themes/fuyukawa-kagari/assets/" + path, import.meta.url));
     assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
     assert.ok(module.includes(path));
   }
 });
 
-test("V2.1 layered preview aligns every expression layer with the manifest and keeps image fallbacks", () => {
-  const read = (file: string) => readFileSync(new URL("../src/themes/fuyukawa-kagari/" + file, import.meta.url), "utf8");
-  const module = read("lib/portrait-companion.mjs");
-  const css = read("styles/portrait-companion.css");
+test("V2.1 layered preview contract stays aligned with the manifest for tea room reuse", () => {
   const manifest = JSON.parse(readFileSync(new URL("../docs/live2d/yaya-live2d-layer-manifest.json", import.meta.url), "utf8"));
   const preview = portraitModelContract.layered;
   const webPreview = manifest.websitePreview;
@@ -59,7 +63,6 @@ test("V2.1 layered preview aligns every expression layer with the manifest and k
     assert.equal(createHash("sha256").update(bytes).digest("hex").toUpperCase(), entry.sha256);
   };
 
-  assert.equal(portraitModelContract.mode, "portrait-v2");
   assert.equal(preview.mode, "layered-web-preview");
   assert.equal(manifest.currentVersion.name, "V2.1");
   assert.equal(manifest.currentVersion.status, "optimized-expression-layers-wip");
@@ -90,23 +93,7 @@ test("V2.1 layered preview aligns every expression layer with the manifest and k
     assertWebp(entry);
   }
   assert.equal(portraitLayerPlacement(preview.layers[0].bounds), "left:20.4268%;top:39.0325%;width:7.2409%;height:5.2544%");
-
-  for (const fallback of webPreview.fallbacks) {
-    const bytes = readFileSync(new URL(fallback, assetRoot));
-    assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
-    assert.ok(module.includes(fallback));
-  }
   assert.deepEqual(webPreview.fallbacks, [portraitModelContract.neutral, portraitModelContract.laugh, portraitModelContract.fallback]);
-  assert.match(module, /root\.dataset\.portraitRender = "layered"/);
-  assert.match(module, /root\.dataset\.portraitState = "neutral"/);
-  assert.match(module, /setExpression\("laugh"\)/);
-  assert.match(module, /setTimeout\(\(\) => setExpression\("neutral"\), 1800\)/);
-  assert.match(module, /legacyImage\.src = root\.dataset\.portraitState === "laugh" \? portraitAssets\.laugh : portraitAssets\.neutral/);
-  assert.match(module, /legacyImage\.src = portraitAssets\.fallback/);
-  assert.match(css, /\.stage-portrait\[data-portrait-state="laugh"\] \.portrait-surface\[data-expression="neutral"\] \{ opacity: 0; \}/);
-  assert.match(css, /\.stage-portrait\[data-portrait-state="laugh"\] \.portrait-surface\[data-expression="laugh"\] \{ opacity: 1; \}/);
-  assert.match(css, /\[data-portrait-render="layered"\] \.portrait-sheet \{ display: block; \}/);
-  assert.match(css, /:not\(\[data-portrait-render="layered"\]\) \.portrait-legacy \{ display: block; \}/);
 });
 
 test("V2 keeps a verifiable model3 contract before Cubism assets exist", () => {

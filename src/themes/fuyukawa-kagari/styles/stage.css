@@ -841,8 +841,8 @@ body[data-fuyukawa] .sakura-rain span:nth-child(n+13) { display: none; }
 @media (max-width: 700px) {
   /* Keep a narrow left gutter for the floating companion beside both cards. */
   body[data-fuyukawa]:has(.tag-rain-stage) #waifu {
-    --waifu-size: min(170px, 42vw, 31dvh);
-    left: 0 !important;
+    --waifu-size: min(94px, 24vw, 30dvh);
+    left: 12px !important;
   }
   body[data-fuyukawa]:has(.tag-rain-stage) #waifu-tips {
     top: auto;
