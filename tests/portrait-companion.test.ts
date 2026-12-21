@@ -42,6 +42,9 @@ test("home chooses the local illustration before any remote widget loading", () 
   assert.match(module, /root\.dataset\.portraitRender = "avatar"/);
   assert.match(module, /root\.dataset\.portraitRender = "profile"/);
   assert.match(module, /root\.dataset\.portraitRender = "hidden"/);
+  assert.match(module, /root\.addEventListener\("click"/);
+  assert.match(module, /if \(e\.target !== button && e\.target !== root\) return;/);
+  assert.match(module, /suppressClick = false;/);
   assert.match(module, /portraitModelContract/);
   for (const path of ["about/daniya/avatar.webp", "profile.webp"]) {
     const bytes = readFileSync(new URL("../public/themes/fuyukawa-kagari/assets/" + path, import.meta.url));

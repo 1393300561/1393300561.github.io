@@ -161,8 +161,12 @@ export function mountPortrait({ name, css, hide }) {
   };
 
   // Keep pointer movement separate from activation so dragging never triggers a greeting.
+  // Pointer capture redirects click events from #live2d onto root, so listen on root.
   button.addEventListener("pointerdown", (e) => {
-    if (e.isPrimary && e.button === 0) press = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    if (e.isPrimary && e.button === 0) {
+      press = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      suppressClick = false;
+    }
   }, options);
   root.addEventListener("pointermove", (e) => {
     if (press?.id === e.pointerId && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) {
@@ -172,12 +176,13 @@ export function mountPortrait({ name, css, hide }) {
     }
   }, options);
   root.addEventListener("pointercancel", () => { press = null; }, options);
-  button.addEventListener("click", (e) => {
+  root.addEventListener("click", (e) => {
+    if (e.target !== button && e.target !== root) return;
     if (suppressClick) {
       suppressClick = false;
       return;
     }
-    if (e.detail === 0 || press || e.isTrusted) {
+    if ((e.detail === 0 && e.target === button) || press || e.isTrusted) {
       showLaugh();
       speak();
     }
