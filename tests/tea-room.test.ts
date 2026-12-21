@@ -1,12 +1,16 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { yayaLive2dContract } from "../src/themes/fuyukawa-kagari/lib/live2d-model-loader.mjs";
 import {
+  computeTeaRoomRigParameters,
   mountTeaRoom,
   normalizeTeaTime,
   pointerAxes,
   teaRoomCharacterAssets,
   teaRoomMessages,
+  teaRoomParameterSpecs,
   teaRoomSceneMarkup
 } from "../src/themes/fuyukawa-kagari/lib/tea-room-controller.mjs";
 
@@ -147,10 +151,10 @@ function createHarness({ reduced = false } = {}) {
   scene.rect = { left: 100, top: 50, width: 400, height: 200 };
   const caption = new FakeElement();
   const cup = new FakeElement();
-  const character = new FakeElement({ teaRender: "layered", teaExpression: "neutral" }, "tea-room-character");
+  const character = new FakeElement({ teaRender: "layered", teaRig: "v2.2", teaExpression: "neutral" }, "tea-room-character");
   const fallback = new FakeElement({}, "", ["[data-tea-character-fallback]"]);
   const status = new FakeElement();
-  status.textContent = "午后 · 指针视差";
+  status.textContent = "午后 · 11 参数视差";
   const root = new FakeRoot({
     "[data-tea-scene]": scene,
     "[data-tea-caption]": caption,
@@ -186,7 +190,7 @@ test("tea room stays independent and loads its full stylesheet only after the st
   assert.match(css, /content-visibility:\s*auto/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(shellCss, /tea-room-shell/);
-  for (const source of [component, bootstrap, runtime, controller, css]) {
+  for (const source of [component, bootstrap, runtime, controller, css, shellCss]) {
     assert.doesNotMatch(source, /#waifu/);
   }
   const stylesheetCall = runtime.indexOf("await ensureTeaRoomStylesheet");
@@ -195,21 +199,89 @@ test("tea room stays independent and loads its full stylesheet only after the st
   assert.ok(stylesheetCall >= 0 && addClass > stylesheetCall && injectMarkup > addClass);
 });
 
-test("V3 scene markup uses V2.1 layers and keeps fallback images lazy", () => {
-  const renderedLayers = [...teaRoomSceneMarkup.matchAll(/data-tea-render-layer/g)];
-  assert.equal(renderedLayers.length, 7);
-  assert.equal((teaRoomSceneMarkup.match(/class="tea-room-expression" data-tea-render-layer data-expression="neutral"/g) ?? []).length, 3);
-  assert.equal((teaRoomSceneMarkup.match(/class="tea-room-expression" data-tea-render-layer data-expression="laugh"/g) ?? []).length, 3);
-  assert.match(teaRoomSceneMarkup, new RegExp(teaRoomCharacterAssets.plate.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
-  for (const layer of teaRoomCharacterAssets.layers) {
-    assert.ok(teaRoomSceneMarkup.includes(layer.src), `missing layer ${layer.part}`);
-    assert.match(teaRoomSceneMarkup, new RegExp(`data-tea-part="${layer.part}"[^>]+style="left:[0-9.]+%;top:[0-9.]+%;width:[0-9.]+%;height:[0-9.]+%"`));
+test("V3 scene markup uses V2.2 part layers aligned with manifest hashes and keeps fallback lazy", () => {
+  const manifest = JSON.parse(read("docs/live2d/yaya-live2d-layer-manifest.json"));
+  const preview = manifest.v22Rigging.teaRoomPreview;
+  const assetRoot = new URL("../public/themes/fuyukawa-kagari/assets/", import.meta.url);
+  assert.equal(manifest.v22Rigging.version, "V2.2");
+  assert.equal(manifest.v22Rigging.cubismModel, false);
+  assert.equal(teaRoomCharacterAssets.rigVersion, "v2.2");
+  assert.equal(teaRoomCharacterAssets.plate, `/themes/fuyukawa-kagari/assets/${preview.plate.asset}`);
+  assert.equal(teaRoomCharacterAssets.layers.length, preview.layers.length);
+  assert.equal(teaRoomCharacterAssets.layers.length, 11);
+  assert.match(teaRoomSceneMarkup, /data-tea-rig="v2\.2"/);
+  assert.match(teaRoomSceneMarkup, /class="tea-room-rig-sheet"/);
+  assert.equal([...teaRoomSceneMarkup.matchAll(/data-tea-render-layer/g)].length, preview.layers.length + 1);
+  const plateBytes = readFileSync(new URL(preview.plate.asset, assetRoot));
+  assert.equal(plateBytes.subarray(0, 4).toString("ascii"), "RIFF");
+  assert.equal(plateBytes.subarray(8, 12).toString("ascii"), "WEBP");
+  assert.equal(plateBytes.length, preview.plate.bytes);
+  assert.equal(createHash("sha256").update(plateBytes).digest("hex").toUpperCase(), preview.plate.sha256);
+
+  for (const [index, layer] of teaRoomCharacterAssets.layers.entries()) {
+    const entry = preview.layers[index];
+    const [x, y, width, height] = layer.bounds;
+    assert.equal(layer.part, entry.part);
+    assert.equal(layer.src, `/themes/fuyukawa-kagari/assets/${entry.asset}`);
+    assert.deepEqual(entry.rect, { x, y, width, height });
+    assert.deepEqual(layer.intrinsic, entry.intrinsic);
+    const bytes = readFileSync(new URL(entry.asset, assetRoot));
+    assert.equal(bytes.subarray(0, 4).toString("ascii"), "RIFF");
+    assert.equal(bytes.subarray(8, 12).toString("ascii"), "WEBP");
+    assert.equal(bytes.length, entry.bytes);
+    assert.equal(createHash("sha256").update(bytes).digest("hex").toUpperCase(), entry.sha256);
+    const expectedStyle = `left:${(x / 1312 * 100).toFixed(4)}%;top:${(y / 1199 * 100).toFixed(4)}%;width:${(width / 1312 * 100).toFixed(4)}%;height:${(height / 1199 * 100).toFixed(4)}%`;
+    assert.ok(teaRoomSceneMarkup.includes(`data-tea-part="${layer.part}"`), `missing part ${layer.part}`);
+    assert.ok(teaRoomSceneMarkup.includes(expectedStyle), `placement mismatch for ${layer.part}`);
   }
+
   assert.match(teaRoomSceneMarkup, /class="tea-room-character-fallback" data-tea-character-fallback alt=""/);
   assert.doesNotMatch(teaRoomSceneMarkup, /data-tea-character-fallback[^>]*\ssrc=/);
   assert.equal(teaRoomCharacterAssets.neutral, "/themes/fuyukawa-kagari/assets/about/daniya/yaya-companion.webp");
   assert.equal(teaRoomCharacterAssets.laugh, "/themes/fuyukawa-kagari/assets/about/daniya/yaya-companion-laugh.webp");
   assert.equal(teaRoomCharacterAssets.profile, "/themes/fuyukawa-kagari/assets/profile.webp");
+});
+
+test("11-parameter rig specs match contract and clamp neutral, laugh, blink, day/night and reduced motion", () => {
+  assert.deepEqual(teaRoomParameterSpecs.map((spec) => spec.id), yayaLive2dContract.parameters);
+
+  const clamped = computeTeaRoomRigParameters({ pointerX: 99, pointerY: -99, expression: "neutral", blink: 5, time: "day" });
+  for (const spec of teaRoomParameterSpecs) {
+    assert.ok(clamped[spec.id] >= spec.min && clamped[spec.id] <= spec.max, `${spec.id} out of bounds`);
+  }
+  assert.equal(clamped.ParamAngleX, 30);
+  assert.equal(clamped.ParamAngleY, 20);
+  assert.equal(clamped.ParamAngleZ, 10);
+  assert.equal(clamped.ParamEyeLOpen, 0);
+  assert.equal(clamped.ParamEyeROpen, 0);
+  assert.equal(clamped.ParamEyeBallX, 1);
+  assert.equal(clamped.ParamEyeBallY, -1);
+  assert.equal(clamped.ParamMouthOpenY, 0);
+  assert.equal(clamped.ParamMouthForm, 0.25);
+  assert.equal(clamped.ParamBrowLY, 0.25);
+  assert.equal(clamped.ParamBrowRY, 0.25);
+
+  const night = computeTeaRoomRigParameters({ time: "night" });
+  assert.equal(night.ParamMouthForm, 0.05);
+
+  const laugh = computeTeaRoomRigParameters({ pointerX: 0.5, pointerY: 0, expression: "laugh" });
+  assert.equal(laugh.ParamEyeLOpen, 0);
+  assert.equal(laugh.ParamEyeROpen, 0);
+  assert.equal(laugh.ParamMouthOpenY, 1);
+  assert.equal(laugh.ParamMouthForm, 1);
+  assert.equal(laugh.ParamBrowLY, 0.65);
+  assert.equal(laugh.ParamBrowRY, 0.65);
+  assert.equal(laugh.ParamAngleZ, 9);
+
+  const reduced = computeTeaRoomRigParameters({ pointerX: 1, pointerY: -1, blink: 1, expression: "neutral", reducedMotion: true });
+  assert.equal(reduced.ParamAngleX, 0);
+  assert.equal(reduced.ParamAngleY, 0);
+  assert.equal(reduced.ParamAngleZ, 0);
+  assert.equal(reduced.ParamEyeBallX, 0);
+  assert.equal(reduced.ParamEyeBallY, 0);
+  assert.equal(reduced.ParamEyeLOpen, 1);
+  assert.equal(reduced.ParamEyeROpen, 1);
+  assert.equal(reduced.ParamBrowLY, 0);
 });
 
 test("time normalization and pointer axes stay bounded", () => {
@@ -223,19 +295,21 @@ test("time normalization and pointer axes stay bounded", () => {
   assert.deepEqual(pointerAxes(300, 150, { left: 0, top: 0, width: 0, height: 0 }), { x: 0, y: 0 });
 });
 
-test("mountTeaRoom initializes day state and synchronizes buttons, caption and keyboard", () => {
+test("mountTeaRoom initializes day state and synchronizes buttons, caption, rig vars and keyboard", () => {
   const h = createHarness();
   assert.equal(h.scene.dataset.time, "day");
   assert.equal(h.dayButton.getAttribute("aria-pressed"), "true");
   assert.equal(h.nightButton.getAttribute("aria-pressed"), "false");
   assert.equal(h.caption.textContent, teaRoomMessages.day);
   assert.equal(h.character.dataset.teaExpression, "neutral");
-  assert.equal(h.status.textContent, "午后 · 指针视差");
+  assert.equal(h.character.style.getPropertyValue("--p-mouth-form"), "0.25");
+  assert.equal(h.status.textContent, "午后 · 11 参数视差");
   h.nightButton.dispatch("click");
   assert.equal(h.scene.dataset.time, "night");
   assert.equal(h.dayButton.getAttribute("aria-pressed"), "false");
   assert.equal(h.nightButton.getAttribute("aria-pressed"), "true");
   assert.equal(h.caption.textContent, teaRoomMessages.night);
+  assert.equal(h.character.style.getPropertyValue("--p-mouth-form"), "0.05");
   assert.match(h.scene.getAttribute("aria-label"), /夜色/);
   const left = h.scene.dispatch("keydown", { key: "ArrowLeft" });
   assert.equal(left.defaultPrevented, true);
@@ -248,10 +322,29 @@ test("mountTeaRoom initializes day state and synchronizes buttons, caption and k
   h.cleanup();
 });
 
+test("autonomous blink toggles eye openness without mutating expression and pauses on reduced motion", () => {
+  const h = createHarness();
+  assert.equal(h.character.style.getPropertyValue("--p-eye-l-open"), "1");
+  h.win.advance(4200);
+  assert.equal(h.character.dataset.teaExpression, "neutral");
+  assert.equal(h.character.dataset.teaBlink, "closed");
+  assert.equal(h.character.style.getPropertyValue("--p-eye-l-open"), "0");
+  assert.equal(h.character.style.getPropertyValue("--p-eye-r-open"), "0");
+  h.win.advance(150);
+  assert.equal(h.character.dataset.teaBlink, "open");
+  assert.equal(h.character.style.getPropertyValue("--p-eye-l-open"), "1");
+  h.win.reduced.set(true);
+  h.win.advance(5000);
+  assert.equal(h.character.style.getPropertyValue("--p-eye-l-open"), "1");
+  assert.equal(h.win.timers.size, 0);
+  h.cleanup();
+});
+
 test("cup interaction laughs, steams and restores expression and caption on schedule", () => {
   const h = createHarness();
   h.cup.dispatch("click");
   assert.equal(h.character.dataset.teaExpression, "laugh");
+  assert.equal(h.character.style.getPropertyValue("--p-mouth-open"), "1");
   assert.equal(h.scene.classList.contains("is-laughing"), true);
   assert.equal(h.scene.classList.contains("is-steaming"), false);
   assert.equal(h.caption.textContent, teaRoomMessages.cup);
@@ -263,6 +356,7 @@ test("cup interaction laughs, steams and restores expression and caption on sche
   assert.equal(h.scene.classList.contains("is-steaming"), false);
   h.win.advance(400);
   assert.equal(h.character.dataset.teaExpression, "neutral");
+  assert.equal(h.character.style.getPropertyValue("--p-mouth-open"), "0");
   assert.equal(h.scene.classList.contains("is-laughing"), false);
   h.win.advance(800);
   assert.equal(h.caption.textContent, teaRoomMessages.day);
@@ -275,9 +369,12 @@ test("pointer parallax clamps, ignores touch, resets and honors reduced motion c
   h.win.flushFrames();
   assert.equal(h.scene.style.getPropertyValue("--tea-x"), "1");
   assert.equal(h.scene.style.getPropertyValue("--tea-y"), "-1");
+  assert.equal(h.character.style.getPropertyValue("--p-angle-x"), "30");
+  assert.equal(h.character.style.getPropertyValue("--p-eyeball-y"), "-1");
   h.scene.dispatch("pointerleave", {});
   assert.equal(h.scene.style.getPropertyValue("--tea-x"), "0");
   assert.equal(h.scene.style.getPropertyValue("--tea-y"), "0");
+  assert.equal(h.character.style.getPropertyValue("--p-angle-x"), "0");
   h.scene.dispatch("pointermove", { pointerType: "touch", clientX: 500, clientY: 200 });
   h.win.flushFrames();
   assert.equal(h.scene.style.getPropertyValue("--tea-x"), "0");
@@ -287,13 +384,27 @@ test("pointer parallax clamps, ignores touch, resets and honors reduced motion c
   h.win.flushFrames();
   assert.equal(h.scene.style.getPropertyValue("--tea-x"), "0");
   h.win.reduced.set(false);
-  assert.equal(h.status.textContent, "午后 · 指针视差");
+  assert.equal(h.status.textContent, "午后 · 11 参数视差");
   h.scene.dispatch("pointermove", { pointerType: "mouse", clientX: 500, clientY: 250 });
   h.win.flushFrames();
   assert.equal(h.scene.style.getPropertyValue("--tea-x"), "1");
   h.win.dispatch("blur", {});
   assert.equal(h.scene.style.getPropertyValue("--tea-x"), "0");
   h.cleanup();
+});
+
+test("narrow-screen layout avoids bottom-left companion zone without touching companion styles", () => {
+  const css = read("src/themes/fuyukawa-kagari/styles/tea-room.css");
+  const shellCss = read("src/themes/fuyukawa-kagari/styles/tea-room-shell.css");
+  const mobileBlock = css.slice(css.indexOf("@media (max-width: 760px)"));
+  assert.match(mobileBlock, /--tea-companion-safe-left:/);
+  assert.match(mobileBlock, /\.tea-room-caption\s*\{[^}]*top:\s*12px;[^}]*right:\s*12px;[^}]*bottom:\s*auto;[^}]*left:\s*auto;/);
+  assert.match(mobileBlock, /\.tea-room-footer\s*\{[^}]*padding-left:\s*var\(--tea-companion-safe-left\);/);
+  assert.match(mobileBlock, /\.tea-room-teapot\s*\{[^}]*left:\s*49%;/);
+  assert.match(mobileBlock, /\.tea-room-character\s*\{[^}]*left:\s*20%;/);
+  assert.match(mobileBlock, /\.tea-room-cup\s*\{[^}]*width:\s*72px;\s*height:\s*64px;/);
+  assert.match(mobileBlock, /\.tea-room-controls button\s*\{\s*min-height:\s*44px;/);
+  assert.match(shellCss, /@media\(max-width:760px\)\{[\s\S]*align-self:flex-end;[\s\S]*min-height:44px/);
 });
 
 test("layered image failure walks the old portrait, laugh, profile and hidden fallback chain", () => {

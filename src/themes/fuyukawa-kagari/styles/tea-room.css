@@ -562,21 +562,117 @@ body[data-fuyukawa] .tea-room-portrait {
   filter: drop-shadow(7px 0 9px #6e365330) drop-shadow(0 8px 7px #6e365326);
 }
 
-.tea-room-expression {
+.tea-room-rig-sheet {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  transform-origin: 42% 82%;
+  transform:
+    perspective(960px)
+    translate3d(calc(var(--p-angle-x, 0) * 0.18px), calc(var(--p-angle-y, 0) * -0.12px), 0)
+    rotateY(calc(var(--p-angle-x, 0) * 0.13deg))
+    rotateX(calc(var(--p-angle-y, 0) * 0.09deg))
+    rotateZ(calc(var(--p-angle-z, 0) * 0.08deg));
+  transition: transform .24s ease-out;
+}
+
+.tea-room-character[data-tea-expression="neutral"] .tea-room-portrait-sheet {
+  animation: tea-room-breathe 5.2s ease-in-out infinite;
+}
+
+.tea-room-part {
   position: absolute;
   display: block;
   max-width: none;
   margin: 0;
   padding: 0;
   border: 0;
-  opacity: 0;
   pointer-events: none;
-  transition: opacity .16s ease;
+  transition: transform .16s ease-out, opacity .14s ease;
 }
 
-.tea-room-character[data-tea-expression="neutral"] .tea-room-expression[data-expression="neutral"],
-.tea-room-character[data-tea-expression="laugh"] .tea-room-expression[data-expression="laugh"] {
+.tea-room-part[data-tea-part="cheek-blush"] {
+  opacity: clamp(0.25, calc(0.35 + var(--p-mouth-form, 0) * 0.55), 0.95);
+}
+
+.tea-room-part[data-tea-part="neutral-left-eye"] {
+  transform-origin: 50% 62%;
+  transform:
+    translate3d(calc(var(--p-eyeball-x, 0) * 0.45px), calc(var(--p-eyeball-y, 0) * 0.30px), 0)
+    scaleY(var(--p-eye-l-open, 1));
+  transition: transform .11s ease-out, opacity .12s ease;
+}
+
+.tea-room-part[data-tea-part="neutral-right-eye"] {
+  transform-origin: 50% 62%;
+  transform:
+    translate3d(calc(var(--p-eyeball-x, 0) * 0.45px), calc(var(--p-eyeball-y, 0) * 0.30px), 0)
+    scaleY(var(--p-eye-r-open, 1));
+  transition: transform .11s ease-out, opacity .12s ease;
+}
+
+.tea-room-part[data-tea-part="highlight-left"] {
+  transform-origin: 50% 62%;
+  transform:
+    translate3d(calc(var(--p-eyeball-x, 0) * 1.35px), calc(var(--p-eyeball-y, 0) * 0.95px), 0)
+    scaleY(var(--p-eye-l-open, 1));
+  transition: transform .11s ease-out, opacity .12s ease;
+}
+
+.tea-room-part[data-tea-part="highlight-right"] {
+  transform-origin: 50% 62%;
+  transform:
+    translate3d(calc(var(--p-eyeball-x, 0) * 1.35px), calc(var(--p-eyeball-y, 0) * 0.95px), 0)
+    scaleY(var(--p-eye-r-open, 1));
+  transition: transform .11s ease-out, opacity .12s ease;
+}
+
+.tea-room-part[data-tea-part="brow-left"] {
+  transform: translate3d(0, calc(var(--p-brow-l-y, 0) * -2.0px), 0);
+}
+
+.tea-room-part[data-tea-part="brow-right"] {
+  transform: translate3d(0, calc(var(--p-brow-r-y, 0) * -2.0px), 0);
+}
+
+.tea-room-part[data-tea-part="neutral-smile"] {
+  transform-origin: 50% 50%;
+  transform: scaleY(calc(1 + var(--p-mouth-form, 0) * 0.14));
+}
+
+.tea-room-part[data-tea-part="laugh-mouth"] {
+  transform-origin: 50% 35%;
+  transform: scaleY(max(0.25, var(--p-mouth-open, 0)));
+}
+
+.tea-room-part[data-expression] {
+  opacity: 0;
+}
+
+.tea-room-character[data-tea-expression="neutral"] .tea-room-part[data-expression="neutral"],
+.tea-room-character[data-tea-expression="laugh"] .tea-room-part[data-expression="laugh"] {
   opacity: 1;
+}
+
+.tea-room-character[data-tea-expression="neutral"][data-tea-blink="closed"] .tea-room-part[data-tea-part="neutral-left-eye"],
+.tea-room-character[data-tea-expression="neutral"][data-tea-blink="closed"] .tea-room-part[data-tea-part="neutral-right-eye"] {
+  transform: scaleY(0.08);
+  opacity: 0;
+}
+
+.tea-room-character[data-tea-expression="neutral"][data-tea-blink="closed"] .tea-room-part[data-tea-part="highlight-left"],
+.tea-room-character[data-tea-expression="neutral"][data-tea-blink="closed"] .tea-room-part[data-tea-part="highlight-right"] {
+  opacity: 0;
+}
+
+.tea-room-character[data-tea-expression="neutral"][data-tea-blink="closed"] .tea-room-part[data-tea-part="laugh-left-eye"],
+.tea-room-character[data-tea-expression="neutral"][data-tea-blink="closed"] .tea-room-part[data-tea-part="laugh-right-eye"] {
+  opacity: 1;
+}
+
+.tea-room-character[data-tea-expression="laugh"] .tea-room-part[data-expression="neutral"] {
+  opacity: 0;
 }
 
 .tea-room-scene[data-time="night"] .tea-room-portrait-sheet,
@@ -890,8 +986,24 @@ body[data-fuyukawa] .tea-room-cup,
   50% { opacity: 1; transform: scale(1.08); }
 }
 
+@keyframes tea-room-breathe {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-0.35%) scaleY(1.005); }
+}
+
+@keyframes tea-room-hair-sway {
+  0%, 100% { rotate: 0deg; }
+  50% { rotate: 0.45deg; }
+}
+
+@keyframes tea-room-charm-sway {
+  0%, 100% { rotate: -0.6deg; }
+  50% { rotate: 0.8deg; }
+}
+
 @media (max-width: 760px) {
   body[data-fuyukawa] .tea-room {
+    --tea-companion-safe-left: clamp(118px, 38vw, 152px);
     width: 94%;
     padding: 16px;
     border-radius: 24px;
@@ -913,27 +1025,40 @@ body[data-fuyukawa] .tea-room-cup,
 
   body[data-fuyukawa] .tea-room-character {
     bottom: 10%;
-    left: 12%;
-    width: 78%;
+    left: 20%;
+    width: 76%;
   }
 
   body[data-fuyukawa] .tea-room-table { height: 26%; bottom: -6%; }
-  .tea-room-teapot { top: 27%; left: 6%; width: 52px; height: 38px; }
-  .tea-room-cake { top: 29%; right: 5%; width: 69px; height: 31px; }
-  body[data-fuyukawa] .tea-room-cup { right: 13%; bottom: 12%; width: 72px; height: 64px; }
+  .tea-room-teapot { top: 36%; left: 49%; width: 42px; height: 31px; }
+  .tea-room-cake { top: 34%; right: 2%; width: 56px; height: 26px; }
+  body[data-fuyukawa] .tea-room-cup { right: 19%; bottom: 15%; width: 72px; height: 64px; }
   .tea-room-cup-body { right: 10px; width: 48px; height: 35px; }
   .tea-room-cup-handle { right: 0; bottom: 12px; width: 22px; height: 22px; }
   .tea-room-steam { bottom: 37px; left: 5px; }
   .tea-room-caption {
-    right: auto;
-    bottom: 12px;
-    left: 12px;
-    max-width: 50%;
-    padding: 8px 10px;
+    top: 12px;
+    right: 12px;
+    bottom: auto;
+    left: auto;
+    max-width: min(236px, calc(100% - 24px));
+    padding: 8px 11px;
     font-size: 12px;
   }
 
-  .tea-room-footer { align-items: flex-start; flex-direction: column; gap: 5px; }
+  .tea-room-footer {
+    padding-left: var(--tea-companion-safe-left);
+    align-items: flex-end;
+    flex-direction: column;
+    gap: 5px;
+    text-align: right;
+  }
+}
+
+@media (max-width: 359px) {
+  body[data-fuyukawa] .tea-room {
+    --tea-companion-safe-left: 34vw;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -944,15 +1069,20 @@ body[data-fuyukawa] .tea-room-cup,
   .tea-room-cup,
   .tea-room-night-wash,
   .tea-room-portrait-sheet,
+  .tea-room-rig-sheet,
+  .tea-room-part,
   .tea-room-cup-body,
   .tea-room-controls button {
     transition: none;
     transform: none;
+    rotate: none;
   }
 
   .tea-room-cloud,
   .tea-room-motes i,
   .tea-room-live-status > i,
+  .tea-room-part,
+  .tea-room-character[data-tea-expression="neutral"] .tea-room-portrait-sheet,
   .tea-room-character[data-tea-expression="laugh"] .tea-room-portrait-sheet,
   .tea-room-scene.is-steaming .tea-room-steam i,
   .tea-room-scene.is-steaming .tea-room-cup-body {

@@ -4,25 +4,114 @@ export const teaRoomMessages = Object.freeze({
   cup: "叮，给你添了一盏热茶。"
 });
 
+export const teaRoomParameterSpecs = Object.freeze([
+  Object.freeze({ id: "ParamAngleX", cssVar: "--p-angle-x", min: -30, default: 0, max: 30 }),
+  Object.freeze({ id: "ParamAngleY", cssVar: "--p-angle-y", min: -20, default: 0, max: 20 }),
+  Object.freeze({ id: "ParamAngleZ", cssVar: "--p-angle-z", min: -30, default: 0, max: 30 }),
+  Object.freeze({ id: "ParamEyeLOpen", cssVar: "--p-eye-l-open", min: 0, default: 1, max: 1 }),
+  Object.freeze({ id: "ParamEyeROpen", cssVar: "--p-eye-r-open", min: 0, default: 1, max: 1 }),
+  Object.freeze({ id: "ParamEyeBallX", cssVar: "--p-eyeball-x", min: -1, default: 0, max: 1 }),
+  Object.freeze({ id: "ParamEyeBallY", cssVar: "--p-eyeball-y", min: -1, default: 0, max: 1 }),
+  Object.freeze({ id: "ParamMouthOpenY", cssVar: "--p-mouth-open", min: 0, default: 0, max: 1 }),
+  Object.freeze({ id: "ParamMouthForm", cssVar: "--p-mouth-form", min: -1, default: 0.25, max: 1 }),
+  Object.freeze({ id: "ParamBrowLY", cssVar: "--p-brow-l-y", min: -1, default: 0, max: 1 }),
+  Object.freeze({ id: "ParamBrowRY", cssVar: "--p-brow-r-y", min: -1, default: 0, max: 1 })
+]);
+
+const v2 = "/themes/fuyukawa-kagari/assets/about/daniya/yaya-v2/";
+const v22 = "/themes/fuyukawa-kagari/assets/about/daniya/yaya-v2-2/";
+
 export const teaRoomCharacterAssets = Object.freeze({
+  rigVersion: "v2.2",
   neutral: "/themes/fuyukawa-kagari/assets/about/daniya/yaya-companion.webp",
   laugh: "/themes/fuyukawa-kagari/assets/about/daniya/yaya-companion-laugh.webp",
   profile: "/themes/fuyukawa-kagari/assets/profile.webp",
-  plate: "/themes/fuyukawa-kagari/assets/about/daniya/yaya-v2/base.webp",
-  layers: Object.freeze([
-    Object.freeze({ state: "neutral", part: "left-eye", src: "/themes/fuyukawa-kagari/assets/about/daniya/yaya-v2/neutral-left-eye.webp", bounds: Object.freeze([268, 468, 95, 63]) }),
-    Object.freeze({ state: "neutral", part: "right-eye", src: "/themes/fuyukawa-kagari/assets/about/daniya/yaya-v2/neutral-right-eye.webp", bounds: Object.freeze([411, 416, 105, 58]) }),
-    Object.freeze({ state: "neutral", part: "smile", src: "/themes/fuyukawa-kagari/assets/about/daniya/yaya-v2/neutral-smile.webp", bounds: Object.freeze([406, 539, 70, 39]) }),
-    Object.freeze({ state: "laugh", part: "left-eye", src: "/themes/fuyukawa-kagari/assets/about/daniya/yaya-v2/laugh-left-eye.webp", bounds: Object.freeze([274, 480, 94, 52]) }),
-    Object.freeze({ state: "laugh", part: "right-eye", src: "/themes/fuyukawa-kagari/assets/about/daniya/yaya-v2/laugh-right-eye.webp", bounds: Object.freeze([410, 422, 109, 53]) }),
-    Object.freeze({ state: "laugh", part: "mouth", src: "/themes/fuyukawa-kagari/assets/about/daniya/yaya-v2/laugh-mouth.webp", bounds: Object.freeze([408, 537, 69, 49]) })
-  ]),
+  plate: v2 + "base.webp",
+  plateIntrinsic: Object.freeze({ width: 984, height: 899 }),
   canvas: Object.freeze({ width: 1312, height: 1199 }),
-  plateIntrinsic: Object.freeze({ width: 984, height: 899 })
+  layers: Object.freeze([
+    Object.freeze({ part: "cheek-blush", role: "blush", src: v22 + "cheek-blush.webp", bounds: Object.freeze([268, 472, 224, 90]), intrinsic: Object.freeze({ width: 224, height: 90 }) }),
+    Object.freeze({ part: "neutral-left-eye", state: "neutral", role: "eye", src: v2 + "neutral-left-eye.webp", bounds: Object.freeze([268, 468, 95, 63]), intrinsic: Object.freeze({ width: 95, height: 63 }) }),
+    Object.freeze({ part: "neutral-right-eye", state: "neutral", role: "eye", src: v2 + "neutral-right-eye.webp", bounds: Object.freeze([411, 416, 105, 58]), intrinsic: Object.freeze({ width: 105, height: 58 }) }),
+    Object.freeze({ part: "highlight-left", state: "neutral", role: "highlight", src: v22 + "highlight-left.webp", bounds: Object.freeze([304, 491, 52, 28]), intrinsic: Object.freeze({ width: 52, height: 28 }) }),
+    Object.freeze({ part: "highlight-right", state: "neutral", role: "highlight", src: v22 + "highlight-right.webp", bounds: Object.freeze([443, 436, 46, 28]), intrinsic: Object.freeze({ width: 46, height: 28 }) }),
+    Object.freeze({ part: "laugh-left-eye", state: "laugh", role: "eye", src: v2 + "laugh-left-eye.webp", bounds: Object.freeze([274, 480, 94, 52]), intrinsic: Object.freeze({ width: 94, height: 52 }) }),
+    Object.freeze({ part: "laugh-right-eye", state: "laugh", role: "eye", src: v2 + "laugh-right-eye.webp", bounds: Object.freeze([410, 422, 109, 53]), intrinsic: Object.freeze({ width: 109, height: 53 }) }),
+    Object.freeze({ part: "neutral-smile", state: "neutral", role: "mouth", src: v2 + "neutral-smile.webp", bounds: Object.freeze([406, 539, 70, 39]), intrinsic: Object.freeze({ width: 70, height: 39 }) }),
+    Object.freeze({ part: "laugh-mouth", state: "laugh", role: "mouth", src: v2 + "laugh-mouth.webp", bounds: Object.freeze([408, 537, 69, 49]), intrinsic: Object.freeze({ width: 69, height: 49 }) }),
+    Object.freeze({ part: "brow-left", role: "brow", src: v22 + "brow-left.webp", bounds: Object.freeze([258, 443, 59, 23]), intrinsic: Object.freeze({ width: 59, height: 23 }) }),
+    Object.freeze({ part: "brow-right", role: "brow", src: v22 + "brow-right.webp", bounds: Object.freeze([414, 391, 67, 17]), intrinsic: Object.freeze({ width: 67, height: 17 }) })
+  ])
 });
+
+const clampRange = (value, min, max) => {
+  const numeric = Number.isFinite(value) ? value : 0;
+  return Number(Math.max(min, Math.min(max, numeric)).toFixed(3));
+};
 
 export function normalizeTeaTime(value) {
   return value === "night" ? "night" : "day";
+}
+
+export function computeTeaRoomRigParameters({
+  pointerX = 0,
+  pointerY = 0,
+  expression = "neutral",
+  blink = 0,
+  time = "day",
+  reducedMotion = false
+} = {}) {
+  const px = clampRange(pointerX, -1, 1);
+  const py = clampRange(pointerY, -1, 1);
+  const isLaugh = expression === "laugh";
+  const normalizedTime = normalizeTeaTime(time);
+
+  if (reducedMotion) {
+    return {
+      ParamAngleX: 0,
+      ParamAngleY: 0,
+      ParamAngleZ: 0,
+      ParamEyeLOpen: isLaugh ? 0 : 1,
+      ParamEyeROpen: isLaugh ? 0 : 1,
+      ParamEyeBallX: 0,
+      ParamEyeBallY: 0,
+      ParamMouthOpenY: isLaugh ? 1 : 0,
+      ParamMouthForm: isLaugh ? 1 : (normalizedTime === "night" ? 0.05 : 0.25),
+      ParamBrowLY: isLaugh ? 0.65 : 0,
+      ParamBrowRY: isLaugh ? 0.65 : 0
+    };
+  }
+
+  const blinkAmount = clampRange(blink, 0, 1);
+  if (isLaugh) {
+    return {
+      ParamAngleX: clampRange(px * 30, -30, 30),
+      ParamAngleY: clampRange(-py * 20, -20, 20),
+      ParamAngleZ: clampRange(px * 10 + 4, -30, 30),
+      ParamEyeLOpen: 0,
+      ParamEyeROpen: 0,
+      ParamEyeBallX: clampRange(px, -1, 1),
+      ParamEyeBallY: clampRange(py, -1, 1),
+      ParamMouthOpenY: 1,
+      ParamMouthForm: 1,
+      ParamBrowLY: 0.65,
+      ParamBrowRY: 0.65
+    };
+  }
+
+  return {
+    ParamAngleX: clampRange(px * 30, -30, 30),
+    ParamAngleY: clampRange(-py * 20, -20, 20),
+    ParamAngleZ: clampRange(px * 10, -30, 30),
+    ParamEyeLOpen: clampRange(1 - blinkAmount, 0, 1),
+    ParamEyeROpen: clampRange(1 - blinkAmount, 0, 1),
+    ParamEyeBallX: clampRange(px, -1, 1),
+    ParamEyeBallY: clampRange(py, -1, 1),
+    ParamMouthOpenY: 0,
+    ParamMouthForm: normalizedTime === "night" ? 0.05 : 0.25,
+    ParamBrowLY: clampRange(-py * 0.25, -1, 1),
+    ParamBrowRY: clampRange(-py * 0.25, -1, 1)
+  };
 }
 
 export function pointerAxes(clientX, clientY, box) {
@@ -42,9 +131,18 @@ const percent = (value, total) => `${(value / total * 100).toFixed(4)}%`;
 const layerPlacement = (bounds, canvas = teaRoomCharacterAssets.canvas) =>
   `left:${percent(bounds[0], canvas.width)};top:${percent(bounds[1], canvas.height)};width:${percent(bounds[2], canvas.width)};height:${percent(bounds[3], canvas.height)}`;
 
-const expressionMarkup = teaRoomCharacterAssets.layers.map(({ state, part, src, bounds }) =>
-  `<img class="tea-room-expression" data-tea-render-layer data-expression="${state}" data-tea-part="${part}" src="${src}" style="${layerPlacement(bounds)}" alt="" width="${bounds[2]}" height="${bounds[3]}" loading="lazy" decoding="async" draggable="false" />`
-).join("");
+const renderLayerImg = (layer) => {
+  const attrs = [
+    `class="tea-room-part"`,
+    `data-tea-render-layer`,
+    `data-tea-part="${layer.part}"`
+  ];
+  if (layer.state) attrs.push(`data-expression="${layer.state}"`);
+  if (layer.role) attrs.push(`data-tea-role="${layer.role}"`);
+  return `<img ${attrs.join(" ")} src="${layer.src}" style="${layerPlacement(layer.bounds)}" alt="" width="${layer.intrinsic.width}" height="${layer.intrinsic.height}" loading="lazy" decoding="async" draggable="false" />`;
+};
+
+const facialMarkup = teaRoomCharacterAssets.layers.map(renderLayerImg).join("");
 
 export const teaRoomSceneMarkup = `
   <header class="tea-room-heading">
@@ -78,12 +176,14 @@ export const teaRoomSceneMarkup = `
       <span class="tea-room-lantern"></span>
     </div>
     <span class="tea-room-night-wash" aria-hidden="true"></span>
-    <div class="tea-room-character" data-tea-character data-tea-render="layered" data-tea-expression="neutral">
+    <div class="tea-room-character" data-tea-character data-tea-render="layered" data-tea-rig="v2.2" data-tea-expression="neutral" data-tea-blink="open">
       <span class="tea-room-character-glow" aria-hidden="true"></span>
       <span class="tea-room-portrait" role="img" aria-label="角色在茶室窗边托腮，轻敲茶杯会露出笑容">
         <span class="tea-room-portrait-sheet" aria-hidden="true">
-          <img class="tea-room-portrait-plate" data-tea-render-layer src="${teaRoomCharacterAssets.plate}" alt="" width="${teaRoomCharacterAssets.plateIntrinsic.width}" height="${teaRoomCharacterAssets.plateIntrinsic.height}" loading="lazy" decoding="async" draggable="false" />
-          ${expressionMarkup}
+          <span class="tea-room-rig-sheet">
+            <img class="tea-room-portrait-plate" data-tea-render-layer src="${teaRoomCharacterAssets.plate}" alt="" width="${teaRoomCharacterAssets.plateIntrinsic.width}" height="${teaRoomCharacterAssets.plateIntrinsic.height}" loading="lazy" decoding="async" draggable="false" />
+            ${facialMarkup}
+          </span>
         </span>
         <img class="tea-room-character-fallback" data-tea-character-fallback alt="" width="${teaRoomCharacterAssets.canvas.width}" height="${teaRoomCharacterAssets.canvas.height}" loading="lazy" decoding="async" draggable="false" />
       </span>
@@ -102,7 +202,7 @@ export const teaRoomSceneMarkup = `
     <div class="tea-room-caption" data-tea-caption role="status" aria-live="polite">${teaRoomMessages.day}</div>
   </div>
   <div class="tea-room-footer">
-    <span class="tea-room-live-status"><i aria-hidden="true"></i><span data-tea-status>午后 · 指针视差</span></span>
+    <span class="tea-room-live-status"><i aria-hidden="true"></i><span data-tea-status>午后 · 11 参数视差</span></span>
     <span>茶室与看板娘保持独立，可随时返回画廊</span>
   </div>`;
 
@@ -117,6 +217,9 @@ const clearFrame = (win, frame) => {
   win.cancelAnimationFrame?.(frame);
   return null;
 };
+
+const BLINK_INTERVAL_MS = 4200;
+const BLINK_DURATION_MS = 150;
 
 export function mountTeaRoom(root, environment = {}) {
   if (!root) return () => {};
@@ -134,14 +237,60 @@ export function mountTeaRoom(root, environment = {}) {
 
   let currentTime = normalizeTeaTime(scene.dataset.time);
   let expression = "neutral";
+  let pointerX = 0;
+  let pointerY = 0;
+  let blink = 0;
   let renderMode = character?.dataset.teaRender || "layered";
   let disposed = false;
   let captionTimer = null;
   let laughTimer = null;
   let steamTimer = null;
+  let blinkTimer = null;
+  let blinkRestoreTimer = null;
   let pointerFrame = null;
   let cupFrame = null;
   const reducedMotion = win.matchMedia?.("(prefers-reduced-motion: reduce)");
+
+  const applyRigParameters = () => {
+    if (!character) return;
+    const params = computeTeaRoomRigParameters({
+      pointerX,
+      pointerY,
+      expression,
+      blink,
+      time: currentTime,
+      reducedMotion: Boolean(reducedMotion?.matches)
+    });
+    for (const spec of teaRoomParameterSpecs) {
+      character.style.setProperty(spec.cssVar, String(params[spec.id]));
+    }
+    character.dataset.teaBlink = blink > 0 && !reducedMotion?.matches ? "closed" : "open";
+  };
+
+  const stopBlink = () => {
+    blinkTimer = clearTimer(win, blinkTimer);
+    blinkRestoreTimer = clearTimer(win, blinkRestoreTimer);
+    blink = 0;
+    if (character) character.dataset.teaBlink = "open";
+  };
+
+  const scheduleBlink = () => {
+    stopBlink();
+    if (disposed || reducedMotion?.matches || expression !== "neutral") return;
+    blinkTimer = win.setTimeout(() => {
+      blinkTimer = null;
+      if (disposed || reducedMotion?.matches || expression !== "neutral") return;
+      blink = 1;
+      applyRigParameters();
+      blinkRestoreTimer = win.setTimeout(() => {
+        blinkRestoreTimer = null;
+        if (disposed) return;
+        blink = 0;
+        applyRigParameters();
+        scheduleBlink();
+      }, BLINK_DURATION_MS);
+    }, BLINK_INTERVAL_MS);
+  };
 
   const applyExpression = (next = "neutral") => {
     expression = next === "laugh" ? "laugh" : "neutral";
@@ -149,6 +298,12 @@ export function mountTeaRoom(root, environment = {}) {
     if (renderMode === "flat" && fallbackImage) {
       fallbackImage.src = expression === "laugh" ? teaRoomCharacterAssets.laugh : teaRoomCharacterAssets.neutral;
     }
+    if (expression === "laugh") {
+      stopBlink();
+    } else {
+      scheduleBlink();
+    }
+    applyRigParameters();
   };
 
   const showFlatFallback = () => {
@@ -156,6 +311,7 @@ export function mountTeaRoom(root, environment = {}) {
     renderMode = "flat";
     character.dataset.teaRender = "flat";
     scene.classList.remove("is-laughing");
+    stopBlink();
     if (fallbackImage) {
       fallbackImage.src = expression === "laugh" ? teaRoomCharacterAssets.laugh : teaRoomCharacterAssets.neutral;
     }
@@ -166,6 +322,7 @@ export function mountTeaRoom(root, environment = {}) {
     renderMode = "profile";
     character.dataset.teaRender = "profile";
     scene.classList.remove("is-laughing");
+    stopBlink();
     if (fallbackImage) fallbackImage.src = teaRoomCharacterAssets.profile;
   };
 
@@ -174,6 +331,7 @@ export function mountTeaRoom(root, environment = {}) {
     renderMode = "hidden";
     character.dataset.teaRender = "hidden";
     scene.classList.remove("is-laughing");
+    stopBlink();
     if (fallbackImage) fallbackImage.removeAttribute?.("src");
   };
 
@@ -189,7 +347,7 @@ export function mountTeaRoom(root, environment = {}) {
 
   const updateStatus = () => {
     if (!status) return;
-    const mode = reducedMotion?.matches ? "静态光影" : "指针视差";
+    const mode = reducedMotion?.matches ? "静态光影" : "11 参数视差";
     status.textContent = `${currentTime === "night" ? "夜色" : "午后"} · ${mode}`;
   };
 
@@ -203,6 +361,7 @@ export function mountTeaRoom(root, environment = {}) {
     laughTimer = clearTimer(win, laughTimer);
     steamTimer = clearTimer(win, steamTimer);
     cupFrame = clearFrame(win, cupFrame);
+    stopBlink();
     applyExpression("neutral");
     scene.classList.remove("is-steaming", "is-laughing");
     caption.textContent = teaRoomMessages[currentTime];
@@ -221,8 +380,11 @@ export function mountTeaRoom(root, environment = {}) {
 
   const resetPointer = () => {
     pointerFrame = clearFrame(win, pointerFrame);
+    pointerX = 0;
+    pointerY = 0;
     scene.style.setProperty("--tea-x", "0");
     scene.style.setProperty("--tea-y", "0");
+    applyRigParameters();
   };
 
   const onPointerMove = (event) => {
@@ -232,8 +394,11 @@ export function mountTeaRoom(root, environment = {}) {
       pointerFrame = null;
       if (disposed) return;
       const axes = pointerAxes(event.clientX, event.clientY, scene.getBoundingClientRect());
+      pointerX = axes.x;
+      pointerY = axes.y;
       scene.style.setProperty("--tea-x", String(axes.x));
       scene.style.setProperty("--tea-y", String(axes.y));
+      applyRigParameters();
     });
   };
 
@@ -270,7 +435,13 @@ export function mountTeaRoom(root, environment = {}) {
   };
 
   const onReducedMotionChange = () => {
-    if (reducedMotion?.matches) resetPointer();
+    if (reducedMotion?.matches) {
+      stopBlink();
+      resetPointer();
+    } else {
+      scheduleBlink();
+      applyRigParameters();
+    }
     updateStatus();
   };
   const onWindowBlur = () => resetPointer();
@@ -294,6 +465,7 @@ export function mountTeaRoom(root, environment = {}) {
     captionTimer = clearTimer(win, captionTimer);
     laughTimer = clearTimer(win, laughTimer);
     steamTimer = clearTimer(win, steamTimer);
+    stopBlink();
     pointerFrame = clearFrame(win, pointerFrame);
     cupFrame = clearFrame(win, cupFrame);
     scene.classList.remove("is-steaming", "is-laughing");
