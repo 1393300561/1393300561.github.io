@@ -393,6 +393,69 @@ test("pointer parallax clamps, ignores touch, resets and honors reduced motion c
   h.cleanup();
 });
 
+test("touch drag follows horizontally, blank tap looks and holds, vertical swipe and cup tap stay guarded", () => {
+  const h = createHarness();
+  // Vertical swipe locks vertical and does not move gaze or head.
+  h.scene.dispatch("pointerdown", { pointerType: "touch", pointerId: 1, isPrimary: true, clientX: 300, clientY: 150 });
+  h.scene.dispatch("pointermove", { pointerType: "touch", pointerId: 1, clientX: 302, clientY: 100 });
+  assert.equal(h.win.frames.size, 0);
+  h.win.flushFrames();
+  assert.equal(h.scene.style.getPropertyValue("--tea-x"), "");
+  assert.equal(h.character.style.getPropertyValue("--p-angle-x"), "0");
+  h.scene.dispatch("pointerup", { pointerType: "touch", pointerId: 1, clientX: 302, clientY: 96 });
+  assert.equal(h.character.dataset.teaTouch, undefined);
+
+  // Horizontal drag activates gaze follow, survives synthesized pointerleave, holds 220ms then soft-settles.
+  h.scene.dispatch("pointerdown", { pointerType: "touch", pointerId: 2, isPrimary: true, clientX: 300, clientY: 150 });
+  h.scene.dispatch("pointermove", { pointerType: "touch", pointerId: 2, clientX: 460, clientY: 154 });
+  h.win.flushFrames();
+  assert.equal(h.character.dataset.teaTouch, "active");
+  assert.equal(h.scene.style.getPropertyValue("--tea-x"), "0.8");
+  assert.equal(h.character.style.getPropertyValue("--p-angle-x"), "24");
+  h.scene.dispatch("pointerup", { pointerType: "touch", pointerId: 2, clientX: 460, clientY: 154 });
+  h.scene.dispatch("pointerleave", { pointerType: "touch", pointerId: 2 });
+  assert.equal(h.scene.style.getPropertyValue("--tea-x"), "0.8");
+  h.win.advance(219);
+  assert.equal(h.scene.style.getPropertyValue("--tea-x"), "0.8");
+  h.win.advance(1);
+  assert.equal(h.scene.style.getPropertyValue("--tea-x"), "0");
+  assert.equal(h.character.dataset.teaTouch, "settling");
+  h.win.advance(450);
+  assert.equal(h.character.dataset.teaTouch, undefined);
+
+  // Blank-area tap looks toward target, holds across 1000ms, resets at 1100ms.
+  h.scene.dispatch("pointerdown", { pointerType: "touch", pointerId: 3, isPrimary: true, clientX: 120, clientY: 75 });
+  h.scene.dispatch("pointerup", { pointerType: "touch", pointerId: 3, clientX: 124, clientY: 78 });
+  h.scene.dispatch("pointerleave", { pointerType: "touch", pointerId: 3 });
+  assert.equal(h.character.dataset.teaTouch, "active");
+  assert.equal(h.scene.style.getPropertyValue("--tea-x"), "-0.88");
+  assert.equal(h.character.style.getPropertyValue("--p-angle-x"), "-26.4");
+  h.win.advance(1000);
+  assert.equal(h.scene.style.getPropertyValue("--tea-x"), "-0.88");
+  h.win.advance(100);
+  assert.equal(h.scene.style.getPropertyValue("--tea-x"), "0");
+  assert.equal(h.character.dataset.teaTouch, "settling");
+  h.win.advance(450);
+  assert.equal(h.character.dataset.teaTouch, undefined);
+
+  // Touch tap on the cup is excluded from gaze follow.
+  h.scene.dispatch("pointerdown", { pointerType: "touch", pointerId: 4, isPrimary: true, target: h.cup, clientX: 460, clientY: 200 });
+  h.scene.dispatch("pointerup", { pointerType: "touch", pointerId: 4, target: h.cup, clientX: 460, clientY: 200 });
+  assert.equal(h.scene.style.getPropertyValue("--tea-x"), "0");
+
+  // pointercancel softly resets active touch gaze and cleanup clears listeners and timers.
+  h.scene.dispatch("pointerdown", { pointerType: "touch", pointerId: 5, isPrimary: true, clientX: 150, clientY: 120 });
+  h.scene.dispatch("pointermove", { pointerType: "touch", pointerId: 5, clientX: 250, clientY: 122 });
+  h.win.flushFrames();
+  h.scene.dispatch("pointercancel", { pointerType: "touch", pointerId: 5 });
+  assert.equal(h.scene.style.getPropertyValue("--tea-x"), "0");
+  assert.equal(h.character.dataset.teaTouch, "settling");
+  h.cleanup();
+  assert.equal(h.scene.listenerCount(), 0);
+  assert.equal(h.win.timers.size, 0);
+  assert.equal(h.character.dataset.teaTouch, undefined);
+});
+
 test("narrow-screen layout avoids bottom-left companion zone without touching companion styles", () => {
   const css = read("src/themes/fuyukawa-kagari/styles/tea-room.css");
   const shellCss = read("src/themes/fuyukawa-kagari/styles/tea-room-shell.css");

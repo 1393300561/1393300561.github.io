@@ -220,6 +220,12 @@ const clearFrame = (win, frame) => {
 
 const BLINK_INTERVAL_MS = 4200;
 const BLINK_DURATION_MS = 150;
+const TOUCH_LOCK_PX = 8;
+const TOUCH_HORIZONTAL_RATIO = 1.15;
+const TOUCH_TAP_MAX_MOVE_PX = 10;
+const TOUCH_DRAG_HOLD_MS = 220;
+const TOUCH_TAP_HOLD_MS = 1100;
+const TOUCH_SETTLE_MS = 450;
 
 export function mountTeaRoom(root, environment = {}) {
   if (!root) return () => {};
@@ -249,6 +255,9 @@ export function mountTeaRoom(root, environment = {}) {
   let blinkRestoreTimer = null;
   let pointerFrame = null;
   let cupFrame = null;
+  let touchSession = null;
+  let touchResetTimer = null;
+  let touchSettleTimer = null;
   const reducedMotion = win.matchMedia?.("(prefers-reduced-motion: reduce)");
 
   const applyRigParameters = () => {
@@ -378,28 +387,177 @@ export function mountTeaRoom(root, environment = {}) {
     }, 2600);
   };
 
-  const resetPointer = () => {
+  const clearTouchTimers = () => {
+    touchResetTimer = clearTimer(win, touchResetTimer);
+    touchSettleTimer = clearTimer(win, touchSettleTimer);
+  };
+
+  const setTouchState = (mode) => {
+    if (!character) return;
+    if (mode) character.dataset.teaTouch = mode;
+    else delete character.dataset.teaTouch;
+  };
+
+  const isInteractiveTarget = (target) => {
+    if (!target) return false;
+    if (target === cup || cup.contains?.(target)) return true;
+    if (target.matches?.("button, a, [data-tea-action]")) return true;
+    return Boolean(target.closest?.("button, a, [data-tea-action]"));
+  };
+
+  const applyPointerAt = (clientX, clientY) => {
+    const axes = pointerAxes(clientX, clientY, scene.getBoundingClientRect());
+    pointerX = axes.x;
+    pointerY = axes.y;
+    scene.style.setProperty("--tea-x", String(axes.x));
+    scene.style.setProperty("--tea-y", String(axes.y));
+    applyRigParameters();
+  };
+
+  const resetPointer = (options = {}) => {
     pointerFrame = clearFrame(win, pointerFrame);
+    touchSession = null;
+    clearTouchTimers();
     pointerX = 0;
     pointerY = 0;
     scene.style.setProperty("--tea-x", "0");
     scene.style.setProperty("--tea-y", "0");
+    if (options?.soft === true && !reducedMotion?.matches && !disposed) {
+      setTouchState("settling");
+      touchSettleTimer = win.setTimeout(() => {
+        touchSettleTimer = null;
+        if (!disposed && !touchSession) setTouchState(null);
+      }, TOUCH_SETTLE_MS);
+    } else {
+      setTouchState(null);
+    }
     applyRigParameters();
   };
 
-  const onPointerMove = (event) => {
-    if (reducedMotion?.matches || event.pointerType === "touch" || pointerFrame !== null) return;
+  const scheduleTouchReset = (delayMs) => {
+    clearTouchTimers();
+    if (disposed || reducedMotion?.matches) {
+      resetPointer();
+      return;
+    }
+    touchResetTimer = win.setTimeout(() => {
+      touchResetTimer = null;
+      if (disposed) return;
+      resetPointer({ soft: true });
+    }, delayMs);
+  };
+
+  const onPointerDown = (event) => {
+    if (reducedMotion?.matches || event?.pointerType !== "touch") return;
+    if (event.isPrimary === false) return;
     if (!Number.isFinite(event.clientX) || !Number.isFinite(event.clientY)) return;
+    if (isInteractiveTarget(event.target)) {
+      touchSession = null;
+      return;
+    }
+    clearTouchTimers();
+    touchSession = {
+      pointerId: event.pointerId ?? 0,
+      startX: event.clientX,
+      startY: event.clientY,
+      lastX: event.clientX,
+      lastY: event.clientY,
+      lock: null
+    };
+  };
+
+  const onPointerMove = (event) => {
+    if (reducedMotion?.matches) return;
+    if (!Number.isFinite(event.clientX) || !Number.isFinite(event.clientY)) return;
+    if (event.pointerType === "touch") {
+      const pointerId = event.pointerId ?? 0;
+      if (!touchSession || touchSession.pointerId !== pointerId) return;
+      touchSession.lastX = event.clientX;
+      touchSession.lastY = event.clientY;
+      if (touchSession.lock === null) {
+        const absX = Math.abs(event.clientX - touchSession.startX);
+        const absY = Math.abs(event.clientY - touchSession.startY);
+        if (absX < TOUCH_LOCK_PX && absY < TOUCH_LOCK_PX) return;
+        if (absX >= TOUCH_LOCK_PX && absX >= absY * TOUCH_HORIZONTAL_RATIO) {
+          touchSession.lock = "horizontal";
+          setTouchState("active");
+        } else {
+          touchSession.lock = "vertical";
+          return;
+        }
+      } else if (touchSession.lock !== "horizontal") {
+        return;
+      }
+      if (pointerFrame !== null) return;
+      const nextX = event.clientX;
+      const nextY = event.clientY;
+      pointerFrame = win.requestAnimationFrame(() => {
+        pointerFrame = null;
+        if (disposed || touchSession?.lock !== "horizontal") return;
+        applyPointerAt(nextX, nextY);
+      });
+      return;
+    }
+    if (pointerFrame !== null) return;
+    const nextX = event.clientX;
+    const nextY = event.clientY;
     pointerFrame = win.requestAnimationFrame(() => {
       pointerFrame = null;
       if (disposed) return;
-      const axes = pointerAxes(event.clientX, event.clientY, scene.getBoundingClientRect());
-      pointerX = axes.x;
-      pointerY = axes.y;
-      scene.style.setProperty("--tea-x", String(axes.x));
-      scene.style.setProperty("--tea-y", String(axes.y));
-      applyRigParameters();
+      applyPointerAt(nextX, nextY);
     });
+  };
+
+  const onPointerUp = (event) => {
+    if (event?.pointerType !== "touch") return;
+    const pointerId = event.pointerId ?? 0;
+    if (!touchSession || touchSession.pointerId !== pointerId) return;
+    const session = touchSession;
+    touchSession = null;
+    pointerFrame = clearFrame(win, pointerFrame);
+    if (reducedMotion?.matches) {
+      resetPointer();
+      return;
+    }
+    const endX = Number.isFinite(event.clientX) ? event.clientX : session.lastX;
+    const endY = Number.isFinite(event.clientY) ? event.clientY : session.lastY;
+    if (session.lock === "horizontal") {
+      applyPointerAt(endX, endY);
+      scheduleTouchReset(TOUCH_DRAG_HOLD_MS);
+      return;
+    }
+    if (
+      session.lock === null
+      && !isInteractiveTarget(event.target)
+      && Math.hypot(endX - session.startX, endY - session.startY) <= TOUCH_TAP_MAX_MOVE_PX
+    ) {
+      setTouchState("active");
+      applyPointerAt(endX, endY);
+      scheduleTouchReset(TOUCH_TAP_HOLD_MS);
+      return;
+    }
+    if (pointerX !== 0 || pointerY !== 0) resetPointer({ soft: true });
+    else setTouchState(null);
+  };
+
+  const onPointerCancel = (event) => {
+    if (event?.pointerType && event.pointerType !== "touch") return;
+    if (!touchSession && pointerX === 0 && pointerY === 0) return;
+    touchSession = null;
+    resetPointer({ soft: pointerX !== 0 || pointerY !== 0 });
+  };
+
+  const onPointerLeave = (event) => {
+    if (event?.pointerType === "touch") {
+      if (!touchSession) return;
+      const wasHorizontal = touchSession.lock === "horizontal";
+      touchSession = null;
+      pointerFrame = clearFrame(win, pointerFrame);
+      if (wasHorizontal) scheduleTouchReset(TOUCH_DRAG_HOLD_MS);
+      else if (pointerX !== 0 || pointerY !== 0) resetPointer({ soft: true });
+      return;
+    }
+    resetPointer();
   };
 
   const onKeydown = (event) => {
@@ -448,8 +606,11 @@ export function mountTeaRoom(root, environment = {}) {
 
   timeButtons.forEach((button) => button.addEventListener("click", onTimeClick));
   cup.addEventListener("click", onCupClick);
+  scene.addEventListener("pointerdown", onPointerDown, { passive: true });
   scene.addEventListener("pointermove", onPointerMove, { passive: true });
-  scene.addEventListener("pointerleave", resetPointer, { passive: true });
+  scene.addEventListener("pointerup", onPointerUp, { passive: true });
+  scene.addEventListener("pointercancel", onPointerCancel, { passive: true });
+  scene.addEventListener("pointerleave", onPointerLeave, { passive: true });
   scene.addEventListener("keydown", onKeydown);
   win.addEventListener?.("blur", onWindowBlur, { passive: true });
   character?.addEventListener("error", onCharacterError, true);
@@ -472,8 +633,11 @@ export function mountTeaRoom(root, environment = {}) {
     resetPointer();
     timeButtons.forEach((button) => button.removeEventListener("click", onTimeClick));
     cup.removeEventListener("click", onCupClick);
+    scene.removeEventListener("pointerdown", onPointerDown);
     scene.removeEventListener("pointermove", onPointerMove);
-    scene.removeEventListener("pointerleave", resetPointer);
+    scene.removeEventListener("pointerup", onPointerUp);
+    scene.removeEventListener("pointercancel", onPointerCancel);
+    scene.removeEventListener("pointerleave", onPointerLeave);
     scene.removeEventListener("keydown", onKeydown);
     win.removeEventListener?.("blur", onWindowBlur);
     character?.removeEventListener("error", onCharacterError, true);
