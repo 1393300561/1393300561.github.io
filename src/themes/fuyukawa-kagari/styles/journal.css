@@ -1,3 +1,7 @@
+html:has(body[data-fuyukawa] .manga-archive):not(.is-notice-open):not(:has(.journal-viewer[open])),
+body[data-fuyukawa]:has(.manga-archive):not(.is-notice-open) {
+  overflow-x: clip;
+}
 body[data-fuyukawa] .manga-archive {
   --journal-width: min(1144px, calc(100% - 80px));
 }
@@ -96,7 +100,12 @@ body[data-fuyukawa] .manga-archive .archive-shelf {
   grid-template-columns: 152px minmax(0, 1fr);
   gap: 28px;
 }
-body[data-fuyukawa] .manga-archive .archive-spine { padding-top: 0; }
+body[data-fuyukawa] .manga-archive .archive-spine {
+  position: sticky;
+  top: 106px;
+  align-self: start;
+  padding-top: 0;
+}
 body[data-fuyukawa] .manga-archive .archive-tabs {
   gap: 6px;
   padding: 8px;

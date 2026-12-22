@@ -32,3 +32,19 @@ test("journal import orders images, preserves originals and never replaces a pos
   await assert.rejects(importJournal(root, args), /短名已存在/);
   assert.equal(await readFile(article, "utf8"), markdown);
 });
+
+test("journal desktop sidebar keeps sticky scrolling without breaking viewer scroll lock", async () => {
+  const css = await readFile(new URL("../src/themes/fuyukawa-kagari/styles/journal.css", import.meta.url), "utf8");
+  assert.match(
+    css,
+    /html:has\(body\[data-fuyukawa\] \.manga-archive\):not\(\.is-notice-open\):not\(:has\(\.journal-viewer\[open\]\)\),\s*body\[data-fuyukawa\]:has\(\.manga-archive\):not\(\.is-notice-open\)\s*\{\s*overflow-x:\s*clip;\s*\}/
+  );
+  assert.match(
+    css,
+    /body\[data-fuyukawa\] \.manga-archive \.archive-spine\s*\{\s*position:\s*sticky;\s*top:\s*106px;[^}]*\}/
+  );
+  assert.match(
+    css,
+    /@media\s*\(max-width:\s*760px\)\s*\{[\s\S]*?body\[data-fuyukawa\] \.manga-archive \.archive-spine\s*\{\s*position:\s*static;/
+  );
+});
