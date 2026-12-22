@@ -21,14 +21,21 @@ const posts = (await getPublishedPosts())
       .trim();
     const cjk = rawText.match(/[\u4e00-\u9fff]/g)?.length ?? 0;
     const words = rawText.replace(/[\u4e00-\u9fff]/g, " ").match(/[A-Za-z0-9]+/g)?.length ?? 0;
+    const coverPhoto = post.data.cover
+      ? [{ src: post.data.cover, alt: post.data.title, source: "手记封面" }]
+      : [];
+    const hasCoverInGallery = Boolean(
+      post.data.cover
+        && (post.data.gallery[0]?.thumb === post.data.cover || post.data.gallery[0]?.src === post.data.cover)
+    );
     return {
       ...post,
       wordCount: cjk + words,
       updatedAt: post.data.updatedDate ?? post.data.pubDate,
       cover: post.data.cover ?? post.data.gallery[0]?.thumb ?? post.data.gallery[0]?.src ?? kagariAssets.heroWallpaper,
-      photos: post.data.gallery.length ? post.data.gallery : post.data.cover ? [{
-        src: post.data.cover, alt: post.data.title, source: "手记封面"
-      }] : []
+      photos: post.data.gallery.length
+        ? (hasCoverInGallery ? post.data.gallery : [...coverPhoto, ...post.data.gallery])
+        : coverPhoto
     };
   });
 
@@ -40,15 +47,20 @@ const formatter = new Intl.DateTimeFormat("zh-CN", {
 
 const themeRoutePrefix = getThemePath("fuyukawa-kagari", "/").replace(/\/$/, "");
 const tags = [...new Set(posts.flatMap(post => post.data.tags))].sort((left, right) => left.localeCompare(right, "zh-CN"));
+const categoryIcons: Record<string, string> = {
+  tech: "tabler:activity-heartbeat",
+  anime: "tabler:sparkles",
+  life: "tabler:flower"
+};
 ---
 
-<BaseLayout title={`手记 | ${site.name}`} description="技术笔记、二次元随笔与个人记录。" stylesheets={[journalStyles]}>
+<BaseLayout title={`手记 | ${site.name}`} description="达尼娅的日常手记、排练随笔与梦境拾遗。" stylesheets={[journalStyles]}>
   <div class="manga-archive" data-journal-archive data-view="notes">
   <section class="page-title blog-hero-card">
     <div class="blog-title-copy">
       <p class="section-kicker">01 / The notebook</p>
       <h1>手记本<span class="page-title-en">Journal</span></h1>
-      <p>写下折腾的过程，夹进喜欢的画。</p>
+      <p>记下星炬学院的日常，夹进舍不得忘掉的画。</p>
     </div>
     <div class="blog-title-art" aria-hidden="true">
       <MangaArt image="reading-strip" class="blog-opening-panel" eager />
@@ -86,9 +98,9 @@ const tags = [...new Set(posts.flatMap(post => post.data.tags))].sort((left, rig
   <div class="archive-shelf">
     <aside class="archive-spine">
       <nav class="archive-tabs" aria-label="笔记分类">
-        <button type="button" data-archive-category="all" aria-pressed="true"><Icon name="tabler:book-2" aria-hidden="true" />全部</button>
+        <button type="button" data-archive-category="all" aria-pressed="true"><Icon name="tabler:book-2" aria-hidden="true" /><span>全部</span></button>
         {Object.entries(categoryLabel).map(([key, label]) => (
-          <button type="button" data-archive-category={key} aria-pressed="false">{label}</button>
+          <button type="button" data-archive-category={key} aria-pressed="false"><Icon name={categoryIcons[key] ?? "tabler:pin"} aria-hidden="true" /><span>{label}</span></button>
         ))}
       </nav>
       <p data-archive-count aria-live="polite">{posts.length} 篇笔记</p>

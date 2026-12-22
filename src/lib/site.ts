@@ -14,7 +14,7 @@ export const site = {
 };
 
 export const categoryLabel: Record<string, string> = {
-  tech: "技术开发",
-  anime: "二次元",
-  life: "日常记录"
+  tech: "调律手记",
+  anime: "舞台与梦",
+  life: "星炬日常"
 };

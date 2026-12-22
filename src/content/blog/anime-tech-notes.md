@@ -1,36 +1,26 @@
 ---
-title: "二次元审美与开发者主页可以怎样共存"
-description: "一个个人站点可以同时保留技术可信度和兴趣辨识度."
+title: "晨窗纱帘与未干的水彩画页"
+description: "天刚蒙蒙亮就推开宿舍窗户，把昨夜梦到的星海、花云和树影长椅趁着记忆还热乎涂进第一页水彩纸里。"
 pubDate: 2026-05-17
 updatedDate: 2026-05-17
-cover: "/blog-covers/cover-10.webp"
-tags: ["Design", "Anime", "Personal Site"]
 category: "anime"
-gallery:
-  - src: /themes/fuyukawa-kagari/assets/gallery/3735447194-4k.webp
-    thumb: /themes/fuyukawa-kagari/assets/gallery/3735447194.webp
-    alt: 愿予你安然一梦 · 怀里的水晶球
-    source: 创意工坊
-    sourceUrl: https://steamcommunity.com/sharedfiles/filedetails/?id=3735447194
-  - src: /themes/fuyukawa-kagari/assets/gallery/3720360451-4k.webp
-    thumb: /themes/fuyukawa-kagari/assets/gallery/3720360451.webp
-    alt: 星海回眸 · 蓝色星光下的水面
-    source: 创意工坊
-    sourceUrl: https://steamcommunity.com/sharedfiles/filedetails/?id=3720360451
-  - src: /themes/fuyukawa-kagari/assets/gallery/3731824250-4k.webp
-    thumb: /themes/fuyukawa-kagari/assets/gallery/3731824250.webp
-    alt: 星轨之间 · 星空下相依的身影
-    source: 创意工坊
-    sourceUrl: https://steamcommunity.com/sharedfiles/filedetails/?id=3731824250
-  - src: /themes/fuyukawa-kagari/assets/gallery/3734243396-4k.jpg
-    thumb: /themes/fuyukawa-kagari/assets/gallery/3734243396.webp
-    alt: 云端花信 · 粉蓝色的云海
-    source: 创意工坊
-    sourceUrl: https://steamcommunity.com/sharedfiles/filedetails/?id=3734243396
+tags: ["水彩手记", "晨光", "梦境拾遗"]
+cover: "/blog-covers/cover-10.webp"
+draft: false
 ---
 
-二次元风格并不等于把页面塞满角色图、荧光色和大面积装饰
+今天比闹钟早醒了整整四十分钟。推开窗栓的时候，乳白色的薄纱帘被晨风轻轻掀起一角，外面还带着露水清凉的草木气味，一只浅蓝色的小蝴蝶在窗台花盆边停了两秒，振振翅膀又飞进了微亮的天光里。
 
-对个人博客来说,更适合的做法是把兴趣变成气质：配色、节奏、细节、命名、图形语言,以及内容分类.技术文章区域保持稳定和可读,兴趣页面则可以更自由一点.
+昨夜做了一个颜色特别好看的长梦，梦里既有泛着蓝银色星光的水面，又有铺满绣球花影的林间长椅。生怕洗把脸回来就把那些配色忘干净，我连睡衣外衫都没换，直接抱出木头水彩盒在桌边调起了颜料。
 
-我希望这个站点像一个安静但有识别度的房间：打开以后知道这是开发者的工作台,也知道这里的主人喜欢动画、游戏和幻想感
+![浅水星光涟漪间侧身回望的达尼娅](/themes/fuyukawa-kagari/assets/gallery/3720360451.webp)
+
+## 趁水痕未干晕开的钴蓝与樱粉
+
+先拿大号松鼠毛笔刷一层清透的净水，趁纸面微湿点入钴蓝和群青，梦里那片会呼吸的夜色水面就自己顺着纸纹漫开了；等边缘半干时再调一点点樱花粉和暖橘色点在中央，就像热熔微光轻轻落在水波上。
+
+![盛夏林荫与绣球花长椅上安静小憩的达尼娅](/themes/fuyukawa-kagari/assets/gallery/summer-dream-4k.webp)
+
+## 晾在阳光第一格的手帖开篇
+
+画完最后一笔高光，太阳刚好越过对面教学楼的屋檐，暖融融地晒在湿润的水彩纸上。把这页画晾在窗边当手帖本的开篇，以后每次翻回最早的一页，都能先闻到今天清晨混合着露水与颜料的干净气息。

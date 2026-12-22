@@ -102,6 +102,17 @@
   box-shadow: none;
 }
 
+.prose img[src^="/themes/fuyukawa-kagari/assets/gallery/"] {
+  display: block;
+  width: 100%;
+  max-width: 680px;
+  height: auto;
+  margin: 1.75rem auto;
+  border-radius: 14px;
+  border: 1px solid rgba(247, 183, 200, 0.38);
+  box-shadow: 0 12px 28px rgba(84, 52, 74, 0.08);
+}
+
 .prose img[src^="/blog-assets/codex-app-usage/"] {
   display: block;
   width: min(100%, 520px);
