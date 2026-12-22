@@ -249,7 +249,10 @@ body[data-fuyukawa] .journal-caption h2 {
 .journal-insert .journal-photos { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
 .journal-insert .journal-image img { aspect-ratio: 16/10; }
 .journal-photo-name { display: block; padding: 10px 12px; font-size: .86rem; overflow-wrap: anywhere; }
-html:has(.journal-viewer[open]) { overflow: hidden; }
+html:has(.journal-viewer[open]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
 body[data-fuyukawa] .journal-viewer {
   --photo-ratio: 1.77778;
   --available-height: max(140px, min(78dvh, calc(94dvh - 154px)));
@@ -263,9 +266,15 @@ body[data-fuyukawa] .journal-viewer {
   width: min(94vw, 1280px, max(340px, calc(var(--available-height) * var(--photo-ratio))));
   max-width: 96vw;
   max-height: 96dvh;
+  overscroll-behavior: contain;
+  touch-action: none;
   box-shadow: 0 16px 60px #37142744;
 }
-.journal-viewer::backdrop { background: #210e1ec9; }
+.journal-viewer::backdrop {
+  background: #210e1ec9;
+  overscroll-behavior: contain;
+  touch-action: none;
+}
 .journal-viewer-head, .journal-viewer-foot { padding: 8px 16px; font-size: .9rem; }
 .journal-viewer-head { font-variant-numeric: tabular-nums; color: var(--accent); }
 .journal-viewer button {

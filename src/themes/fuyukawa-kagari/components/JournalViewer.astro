@@ -20,11 +20,13 @@ import { Icon } from "astro-icon/components";
 
 <script>
   import type { BlogPost } from "@/core/content/blog";
+  import { createDialogScrollLock } from "../lib/dialog-scroll-lock.mjs";
 
   function setupViewer() {
     const dialog = document.querySelector<HTMLDialogElement>("[data-journal-viewer]");
     if (!dialog || dialog.dataset.bound) return;
     dialog.dataset.bound = "true";
+    const scrollLock = createDialogScrollLock(dialog);
     const image = dialog.querySelector<HTMLImageElement>("[data-large]")!;
     const caption = dialog.querySelector<HTMLElement>("[data-caption]")!;
     const position = dialog.querySelector<HTMLElement>("[data-position]")!;
@@ -63,7 +65,7 @@ import { Icon } from "astro-icon/components";
       event.preventDefault();
       photos = JSON.parse(group.dataset.journalPhotos!);
       show(event instanceof CustomEvent ? event.detail : Number(link.dataset.photoIndex));
-      dialog.showModal();
+      scrollLock.openModal();
     };
     document.querySelectorAll("[data-journal-photos]").forEach(group => {
       group.addEventListener("click", open);
